@@ -4,6 +4,7 @@ import java.awt.*;
 // Panel modul Sorting: input, kontrol, gambar bar, penjelasan
 public class SortingPanel extends JPanel {
     private JComboBox<String> algoBox = new JComboBox<>(new String[]{"Bubble Sort", "Selection Sort", "Insertion Sort"});
+    private JComboBox<String> speedBox = new JComboBox<>(new String[]{"Cepat", "Normal", "Lambat"});
     private JTextField inputField = new JTextField("5,3,8,1,9,2", 20);
     private JLabel infoLabel = new JLabel("Masukkan angka atau huruf dipisah koma, lalu klik Mulai.");
     private JLabel counterLabel = new JLabel("Langkah: 0");
@@ -12,7 +13,9 @@ public class SortingPanel extends JPanel {
     private JButton autoBtn = new JButton("Auto Play");
     private Canvas canvas = new Canvas();
 
-    private static final int JEDA_AUTO = 1500; // ms per langkah saat Auto Play
+    private static final int JEDA_CEPAT = 400;
+    private static final int JEDA_NORMAL = 800;
+    private static final int JEDA_LAMBAT = 1500;
     private Step[] steps = new Step[0];
     private int current = 0;
     private Timer timer;
@@ -28,6 +31,8 @@ public class SortingPanel extends JPanel {
         top.add(startBtn);
         top.add(nextBtn);
         top.add(autoBtn);
+        top.add(new JLabel("Kecepatan:"));
+        top.add(speedBox);
         add(top, BorderLayout.NORTH);
         add(canvas, BorderLayout.CENTER);
 
@@ -37,7 +42,8 @@ public class SortingPanel extends JPanel {
         add(bottom, BorderLayout.SOUTH);
 
         nextBtn.setEnabled(false);
-        autoBtn.setEnabled(false);
+        // Auto Play aktif sejak awal; kalau data belum diproses, toggleAuto() akan memanggil start() dulu
+        autoBtn.setEnabled(true);
 
         startBtn.addActionListener(e -> start());
         nextBtn.addActionListener(e -> next());
@@ -47,9 +53,23 @@ public class SortingPanel extends JPanel {
             resetVisualisasi();
             infoLabel.setText("Algoritma dipilih. Klik Mulai untuk menjalankan.");
         });
-        timer = new Timer(JEDA_AUTO, e -> next());
+        // ganti kecepatan = langsung terapkan jeda baru ke timer
+        speedBox.addActionListener(e -> timer.setDelay(jedaTerpilih()));
+        // "Normal" jadi kecepatan awal (timer dibuat dulu agar listener di atas aman)
+        timer = new Timer(jedaTerpilih(), e -> next());
+        speedBox.setSelectedItem("Normal");
+        timer.setDelay(jedaTerpilih());
     }
 
+    // Mengubah pilihan kecepatan menjadi jeda dalam milidetik
+    private int jedaTerpilih() {
+        String pilihan = (String) speedBox.getSelectedItem();
+        if ("Cepat".equals(pilihan)) return JEDA_CEPAT;
+        if ("Lambat".equals(pilihan)) return JEDA_LAMBAT;
+        return JEDA_NORMAL;
+    }
+
+    // Tombol Mulai langsung menjalankan sorting otomatis (Next Step tetap untuk maju manual)
     private void start() {
         String error = Helper.cekInput(inputField.getText());
         if (error != null) {
@@ -59,7 +79,6 @@ public class SortingPanel extends JPanel {
         }
         String[] data = Helper.parseInput(inputField.getText());
         timer.stop();
-        autoBtn.setText("Auto Play");
         int pilihan = algoBox.getSelectedIndex();
         if (pilihan == 1) {
             steps = SelectionSort.generate(data);
@@ -72,16 +91,20 @@ public class SortingPanel extends JPanel {
         nextBtn.setEnabled(true);
         autoBtn.setEnabled(true);
         tampilkanLangkah();
+        // langsung mainkan dari langkah 0 memakai kecepatan yang dipilih
+        timer.setDelay(jedaTerpilih());
+        timer.start();
+        autoBtn.setText("Pause");
     }
 
-    // Mengosongkan tampilan dan menonaktifkan tombol (dipakai saat input tidak valid)
+    // Mengosongkan tampilan; Auto Play tetap aktif agar bisa langsung dipakai
     private void resetVisualisasi() {
         timer.stop();
         autoBtn.setText("Auto Play");
         steps = new Step[0];
         current = 0;
         nextBtn.setEnabled(false);
-        autoBtn.setEnabled(false);
+        autoBtn.setEnabled(true);
         counterLabel.setText("Langkah: 0");
         canvas.repaint();
     }
@@ -92,18 +115,32 @@ public class SortingPanel extends JPanel {
             tampilkanLangkah();
         }
         if (current >= steps.length - 1) {
+            // berhenti di akhir, tapi Auto Play tetap aktif supaya bisa diputar ulang
             timer.stop();
             autoBtn.setText("Auto Play");
             nextBtn.setEnabled(false);
-            autoBtn.setEnabled(false);
         }
     }
 
     private void toggleAuto() {
+        // kalau data belum diproses (steps kosong), jalankan start() dulu;
+        // kalau input tetap tidak valid, start() sudah menampilkan pesan error dan Auto dihentikan.
+        if (steps.length == 0) {
+            start();
+            if (steps.length == 0) {
+                return;
+            }
+        }
         if (timer.isRunning()) {
             timer.stop();
             autoBtn.setText("Auto Play");
         } else {
+            // kalau sudah di langkah terakhir, mulai lagi dari awal
+            if (current >= steps.length - 1) {
+                current = 0;
+                tampilkanLangkah();
+            }
+            timer.setDelay(jedaTerpilih());
             timer.start();
             autoBtn.setText("Pause");
         }
