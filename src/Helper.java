@@ -98,4 +98,27 @@ public class Helper {
     static String explainInsertionPlace(String key, int posisi) {
         return "Sisipkan " + key + " di posisi " + posisi + ".";
     }
+
+    // Teori singkat algoritma sesuai pilihan dropdown (0=Bubble, 1=Selection, 2=Insertion)
+    static String penjelasanAlgoritma(int pilihan) {
+        if (pilihan == 1) {
+            return "Selection Sort\n\n"
+                + "Cara kerja: cari nilai terkecil dari bagian yang belum terurut, lalu tukar dengan posisi paling kiri. "
+                + "Setiap putaran, area terurut di kiri bertambah satu.\n\n"
+                + "Kelebihan: jumlah penukaran sedikit, mudah dipahami.\n"
+                + "Kekurangan: selalu membandingkan semua sisa data, jadi lambat untuk data besar.";
+        }
+        if (pilihan == 2) {
+            return "Insertion Sort\n\n"
+                + "Cara kerja: ambil satu 'kunci', geser elemen di kiri yang lebih besar ke kanan, "
+                + "lalu sisipkan kunci di posisi yang tepat. Mirip menyusun kartu di tangan.\n\n"
+                + "Kelebihan: cepat untuk data yang hampir terurut, sederhana.\n"
+                + "Kekurangan: banyak pergeseran jika data benar-benar acak/terbalik.";
+        }
+        return "Bubble Sort\n\n"
+            + "Cara kerja: bandingkan dua elemen bersebelahan, tukar jika urutannya salah. "
+            + "Setiap putaran, nilai terbesar 'menggelembung' ke ujung kanan.\n\n"
+            + "Kelebihan: paling sederhana dan mudah dijelaskan.\n"
+            + "Kekurangan: paling lambat karena banyak perbandingan dan penukaran.";
+    }
 }

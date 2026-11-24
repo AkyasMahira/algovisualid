@@ -11,6 +11,7 @@ public class SortingPanel extends JPanel {
     private JButton startBtn = new JButton("Mulai");
     private JButton nextBtn = new JButton("Next Step");
     private JButton autoBtn = new JButton("Auto Play");
+    private JTextArea teoriArea = new JTextArea(Helper.penjelasanAlgoritma(0));
     private Canvas canvas = new Canvas();
 
     private static final int JEDA_CEPAT = 400;
@@ -39,7 +40,17 @@ public class SortingPanel extends JPanel {
         JPanel bottom = new JPanel(new GridLayout(2, 1));
         bottom.add(infoLabel);
         bottom.add(counterLabel);
-        add(bottom, BorderLayout.SOUTH);
+
+        // panel bawah: label langkah + area teori algoritma yang bisa digulir
+        teoriArea.setEditable(false);
+        teoriArea.setLineWrap(true);
+        teoriArea.setWrapStyleWord(true);
+        JScrollPane teoriScroll = new JScrollPane(teoriArea);
+        teoriScroll.setPreferredSize(new Dimension(100, 110)); // batasi tinggi agar bar tetap lega
+        JPanel south = new JPanel(new BorderLayout(3, 3));
+        south.add(bottom, BorderLayout.NORTH);
+        south.add(teoriScroll, BorderLayout.CENTER);
+        add(south, BorderLayout.SOUTH);
 
         nextBtn.setEnabled(false);
         // Auto Play aktif sejak awal; kalau data belum diproses, toggleAuto() akan memanggil start() dulu
@@ -51,6 +62,8 @@ public class SortingPanel extends JPanel {
         // ganti algoritma = mulai ulang visualisasi agar bar tidak menampilkan hasil algoritma lama
         algoBox.addActionListener(e -> {
             resetVisualisasi();
+            // teori di bawah ikut berganti sesuai algoritma yang dipilih
+            teoriArea.setText(Helper.penjelasanAlgoritma(algoBox.getSelectedIndex()));
             infoLabel.setText("Algoritma dipilih. Klik Mulai untuk menjalankan.");
         });
         // ganti kecepatan = langsung terapkan jeda baru ke timer
