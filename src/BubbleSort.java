@@ -1,43 +1,28 @@
 // Menjalankan Bubble Sort sekali, mencatat setiap langkah ke array
 public class BubbleSort {
 
-    private static Step[] push(Step[] steps, int count, Step step) {
-        if (count == steps.length) {
-            Step[] bigger = new Step[steps.length * 2];
-            System.arraycopy(steps, 0, bigger, 0, count);
-            steps = bigger;
-        }
-        steps[count] = step;
-        return steps;
-    }
-
-    static Step[] generate(int[] input) {
-        Step[] steps = new Step[4];
-        int count = 0;
-        int[] data = input.clone();
+    static Step[] generate(String[] input) {
+        String[] data = input.clone();
         int n = data.length;
-
-        steps = push(steps, count, new Step(data, -1, -1, false, n, "Data awal. Tekan Next Step untuk memulai."));
-        count++;
+        // jumlah langkah = 1 (awal) + n(n-1)/2 (perbandingan) + 1 (selesai)
+        Step[] steps = new Step[n * (n - 1) / 2 + 2];
+        int count = 0;
+        steps[count++] = new Step(data, -1, -1, false, n, -1, "Data awal. Tekan Next Step untuk memulai.");
 
         for (int i = 0; i < n - 1; i++) {
             for (int j = 0; j < n - 1 - i; j++) {
-                boolean swap = data[j] > data[j + 1];
+                boolean swap = Helper.bandingkan(data[j], data[j + 1]) > 0;
                 String text = Helper.explainCompare(data[j], data[j + 1]);
                 if (swap) {
-                    int temp = data[j];
+                    String temp = data[j];
                     data[j] = data[j + 1];
                     data[j + 1] = temp;
                 }
-                steps = push(steps, count, new Step(data, j, j + 1, swap, n - i, text));
-                count++;
+                // Bubble Sort: bagian terurut ada di kanan, jadi sortedTo = -1
+                steps[count++] = new Step(data, j, j + 1, swap, n - i, -1, text);
             }
         }
-        steps = push(steps, count, new Step(data, -1, -1, false, 0, "Selesai! Semua data sudah terurut."));
-        count++;
-
-        Step[] result = new Step[count];
-        System.arraycopy(steps, 0, result, 0, count);
-        return result;
+        steps[count++] = new Step(data, -1, -1, false, 0, -1, "Selesai! Semua data sudah terurut.");
+        return steps;
     }
 }
