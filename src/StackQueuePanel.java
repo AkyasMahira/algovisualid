@@ -117,6 +117,7 @@ public class StackQueuePanel extends JPanel {
     private class Canvas extends JPanel {
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
+            g.setFont(new Font("SansSerif", Font.BOLD, 20)); // teks di gambar
             int w = getWidth() / KAPASITAS;
             int y = getHeight() / 2 - 25;
             for (int i = 0; i < KAPASITAS; i++) {
@@ -125,7 +126,7 @@ public class StackQueuePanel extends JPanel {
                 g.fillRect(i * w + 4, y, w - 8, 50);
                 g.setColor(Color.BLACK);
                 g.drawRect(i * w + 4, y, w - 8, 50);
-                if (isi[i] != null) g.drawString(isi[i], i * w + w / 2 - 5, y + 30);
+                if (isi[i] != null) g.drawString(isi[i], i * w + w / 2 - 6, y + 30);
                 g.drawString("" + i, i * w + w / 2 - 3, y - 6);
 
                 String tanda = "";

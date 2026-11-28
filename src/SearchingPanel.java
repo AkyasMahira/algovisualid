@@ -135,6 +135,7 @@ public class SearchingPanel extends JPanel {
     private class Canvas extends JPanel {
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
+            g.setFont(new Font("SansSerif", Font.BOLD, 20)); // teks di gambar
             if (steps.length == 0) return;
             SearchStep s = steps[current];
             int n = s.data.length;
@@ -148,7 +149,7 @@ public class SearchingPanel extends JPanel {
                 else g.setColor(new Color(200, 200, 200)); // sudah dibuang dari pencarian
                 g.fillRect(i * w + 4, y, w - 8, 50);
                 g.setColor(Color.BLACK);
-                g.drawString(s.data[i], i * w + w / 2 - 5, y + 30);
+                g.drawString(s.data[i], i * w + w / 2 - 6, y + 30);
                 g.drawString("" + i, i * w + w / 2 - 3, y - 6);
 
                 // penanda di bawah kotak
@@ -156,7 +157,7 @@ public class SearchingPanel extends JPanel {
                 if (i == s.low) tanda = tanda + "L";
                 if (i == s.mid) tanda = tanda + "M";
                 if (i == s.high) tanda = tanda + "H";
-                g.drawString(tanda, i * w + w / 2 - 5, y + 70);
+                g.drawString(tanda, i * w + w / 2 - 6, y + 70);
             }
         }
     }

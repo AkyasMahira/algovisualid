@@ -14,7 +14,7 @@ public class MenuPanel extends JPanel {
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
 
         JLabel judul = new JLabel("AlgoVisual ID");
-        judul.setFont(new Font("SansSerif", Font.BOLD, 32));
+        judul.setFont(new Font("SansSerif", Font.BOLD, 48));
         judul.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel sub = new JLabel("Visualisasi Algoritma - Sorting, Searching, Stack/Queue");
