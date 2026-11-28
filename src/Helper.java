@@ -83,13 +83,28 @@ public class Helper {
     }
 
     // Jumlah perbandingan dari rekaman langkah. algo: 0=Bubble, 1=Selection, 2=Insertion.
-    // Insertion hanya mencatat perbandingan yang menyebabkan geseran, jadi dihitung dari geseran.
     static int hitungPerbandingan(Step[] steps, int algo) {
         int jumlah = 0;
+        if (algo == 2) {
+            // Insertion hanya mencatat geseran dan penyisipan, jadi perbandingan dihitung ulang:
+            // tiap geseran = 1 perbandingan, ditambah 1 perbandingan terakhir (yang gagal)
+            // kecuali kunci sampai ke posisi 0 (tidak ada lagi elemen kiri untuk dibandingkan).
+            int geser = 0;
+            for (int i = 1; i < steps.length - 1; i++) { // lewati langkah awal dan selesai
+                if (steps[i].swapped) {
+                    geser++;
+                    jumlah++;
+                } else {
+                    // langkah penyisipan; sortedTo = indeks kunci (i), geser == i berarti sampai posisi 0
+                    if (geser < steps[i].sortedTo) jumlah++;
+                    geser = 0;
+                }
+            }
+            return jumlah;
+        }
         for (int i = 0; i < steps.length; i++) {
             if (algo == 0 && steps[i].a >= 0) jumlah++;
             if (algo == 1 && steps[i].a >= 0 && !steps[i].swapped) jumlah++;
-            if (algo == 2 && steps[i].swapped) jumlah++;
         }
         return jumlah;
     }
