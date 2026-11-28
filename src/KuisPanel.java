@@ -9,6 +9,8 @@ public class KuisPanel extends JPanel implements ActionListener {
     private JButton[] pilihBtn = new JButton[3];
     private JTextArea hasilArea = new JTextArea();
     private JButton lanjutBtn = new JButton("Mulai Kuis");
+    private JProgressBar progres = new JProgressBar(0, Kuis.JUMLAH_SOAL); // soal yang sudah dijawab
+    private Font fontBiasa; // font soal normal, disimpan agar bisa dikembalikan setelah skor besar
 
     private int nomor = 0;      // soal ke berapa (0..4)
     private int skor = 0;
@@ -20,7 +22,12 @@ public class KuisPanel extends JPanel implements ActionListener {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        add(statusLabel, BorderLayout.NORTH);
+        statusLabel.setFont(statusLabel.getFont().deriveFont(Font.BOLD));
+        progres.setForeground(Tema.HIJAU);
+        JPanel atas = new JPanel(new BorderLayout(5, 5));
+        atas.add(statusLabel, BorderLayout.NORTH);
+        atas.add(progres, BorderLayout.SOUTH);
+        add(atas, BorderLayout.NORTH);
 
         soalArea.setEditable(false);
         soalArea.setLineWrap(true);
@@ -28,6 +35,7 @@ public class KuisPanel extends JPanel implements ActionListener {
         hasilArea.setEditable(false);
         hasilArea.setLineWrap(true);
         hasilArea.setWrapStyleWord(true);
+        fontBiasa = soalArea.getFont();
 
         JPanel tombol = new JPanel(new GridLayout(3, 1, 5, 5));
         for (int i = 0; i < pilihBtn.length; i++) {
@@ -65,6 +73,9 @@ public class KuisPanel extends JPanel implements ActionListener {
 
     private void tampilAwal() {
         selesai = false;
+        progres.setValue(0);
+        soalArea.setFont(fontBiasa);
+        hasilArea.setBackground(Color.WHITE);
         statusLabel.setText("Kuis AlgoVisual: " + Kuis.JUMLAH_SOAL + " soal, +" + Kuis.POIN + " poin tiap jawaban benar.");
         soalArea.setText("Tebak langkah berikutnya dari algoritma Sorting, Searching, dan Stack/Queue.\nKlik Mulai Kuis.");
         hasilArea.setText("");
@@ -82,12 +93,15 @@ public class KuisPanel extends JPanel implements ActionListener {
                 pilihBtn[i].setVisible(false);
             }
             pilihBtn[i].setEnabled(aktif);
+            Tema.tombol(pilihBtn[i], Tema.BIRU); // kembalikan warna setelah soal sebelumnya
         }
     }
 
     private void tampilSoal() {
         soal = Kuis.buatSoal(nomor);
         sudahJawab = false;
+        progres.setValue(nomor);
+        hasilArea.setBackground(Color.WHITE);
         statusLabel.setText("Soal " + (nomor + 1) + " / " + Kuis.JUMLAH_SOAL + "   |   Skor: " + skor);
         soalArea.setText(soal.pertanyaan);
         hasilArea.setText("Pilih jawabanmu.");
@@ -102,13 +116,26 @@ public class KuisPanel extends JPanel implements ActionListener {
         if (pilihan.equals(soal.jawaban)) {
             skor += Kuis.POIN;
             umpan = "BENAR! +" + Kuis.POIN + " poin.\n";
+            hasilArea.setBackground(new Color(232, 245, 233)); // hijau sangat muda
         } else {
             umpan = "SALAH. Jawaban yang benar: " + soal.jawaban + ".\n";
+            hasilArea.setBackground(new Color(255, 235, 238)); // merah muda
         }
         hasilArea.setText(umpan + soal.penjelasan);
+        progres.setValue(nomor + 1);
         statusLabel.setText("Soal " + (nomor + 1) + " / " + Kuis.JUMLAH_SOAL + "   |   Skor: " + skor);
+        // warnai tombol: jawaban benar hijau, pilihan pemain yang salah merah, sisanya abu
         for (int i = 0; i < pilihBtn.length; i++) {
-            pilihBtn[i].setEnabled(false);
+            String teks = pilihBtn[i].getText();
+            if (teks.equals(soal.jawaban)) {
+                Tema.tombol(pilihBtn[i], Tema.HIJAU);
+            } else if (teks.equals(pilihan)) {
+                Tema.tombol(pilihBtn[i], Tema.MERAH);
+            } else {
+                Tema.tombol(pilihBtn[i], Tema.ABU_TUA);
+            }
+            // tombol tidak dinonaktifkan agar teks putihnya tetap terbaca;
+            // jawaban ganda dicegah oleh "if (sudahJawab) return;" di atas
         }
         if (nomor == Kuis.JUMLAH_SOAL - 1) {
             lanjutBtn.setText("Lihat Skor");
@@ -146,6 +173,9 @@ public class KuisPanel extends JPanel implements ActionListener {
         if (skor == maks) pesan = "Sempurna!";
         else if (skor >= maks / 2) pesan = "Bagus, terus berlatih.";
         else pesan = "Coba lagi dan perhatikan penjelasannya.";
+        progres.setValue(Kuis.JUMLAH_SOAL);
+        hasilArea.setBackground(Color.WHITE);
+        soalArea.setFont(fontBiasa.deriveFont(Font.BOLD, 40f)); // skor tampil besar
         soalArea.setText("Skor akhir: " + skor + " / " + maks + "\n" + pesan);
         hasilArea.setText("");
         aturTombol(false, null);
