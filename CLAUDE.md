@@ -27,5 +27,7 @@ Algorithms are separated from the UI like recording and replaying a video:
 - `SortingPanel` is the GUI (input, algorithm `JComboBox`, Start/Next Step/Auto Play with speed selector, bar canvas, explanation label, theory area). It only replays `Step[]` and never contains algorithm logic. It uses lambdas and an inner class (`Canvas`), which the lecturer's rules have not confirmed, so flag them rather than assume.
 - `Main` builds a `JFrame` with a `CardLayout` of two screens: `MenuPanel` (title, Start/Exit) and the app (`JTabbedPane` plus a "Menu" button). New modules are added as tabs there.
 
-## Roadmap (see AGENTS.md for details)
-Next up: Searching tab (Linear/Binary, with `low`/`mid`/`high` fields on `Step`), Stack/Queue tab, Compare mode, then a Quiz mode (5 questions per session, +10 per correct answer, answers derived from the algorithm's own `Step` output, with an explanation for every answer). Out of scope: login, database, networking, saving history.
+## Modules
+Tabs in `Main`: Sorting, Searching, Stack/Queue, Bandingkan, Kuis. Searching uses its own `SearchStep` (with `low`/`mid`/`high`/`found`) instead of extending `Step`, and its `generate()` also preallocates `n + 2` and trims to `count`. `StackQueuePanel` holds the array-based Stack/Queue logic directly in the panel. `Kuis.java` builds questions by running the real `generate()` methods so answers match the animation. Compare mode derives comparison counts from the recorded steps (`Helper.hitungPerbandingan`; Insertion Sort recomputes them because its steps only record shifts and insertions).
+
+All planned features (weeks 1-4) are implemented; remaining work is manual GUI testing and polish. Out of scope: login, database, networking, saving history.

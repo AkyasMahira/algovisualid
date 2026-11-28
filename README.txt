@@ -1,15 +1,22 @@
-AlgoVisual ID - Prototype (modul Sorting: Bubble Sort)
+AlgoVisual ID - Visualisasi Algoritma (Swing)
 
 Compile & jalankan:
   cd src
   javac *.java
   java Main
 
-Isi:
-  Main.java         - jendela utama (tab)
-  SortingPanel.java - GUI, tombol Next Step/Auto Play, gambar bar
-  BubbleSort.java   - algoritma, mencatat tiap langkah ke list
-  Step.java         - data satu langkah
-  Helper.java       - parsing input (split, trim, parseInt) + teks penjelasan
+Modul (tab):
+  Sorting      - Bubble, Selection, Insertion Sort
+  Searching    - Linear dan Binary Search
+  Stack/Queue  - push/pop dan enqueue/dequeue (array manual)
+  Bandingkan   - dua algoritma sorting berdampingan
+  Kuis         - 5 soal tebak langkah berikutnya
 
-Belum ada: Selection/Insertion Sort, Searching, Stack/Queue, Kuis, Mode Bandingkan.
+File utama:
+  Main.java            - jendela, menu, tab
+  *Panel.java          - GUI tiap modul (hanya memutar ulang langkah)
+  BubbleSort/SelectionSort/InsertionSort/LinearSearch/BinarySearch.java
+                       - algoritma, mencatat tiap langkah ke array
+  Step.java, SearchStep.java - data satu langkah
+  Helper.java          - parsing input, perbandingan, teks penjelasan
+  Kuis.java, Soal.java - pembuat soal dan datanya

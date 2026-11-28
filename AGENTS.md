@@ -34,25 +34,21 @@ Prinsip: **algoritma dipisah dari tampilan, seperti merekam lalu memutar ulang v
 - `SelectionSort.java` / `InsertionSort.java`: pola sama, tetapi jumlah penukaran/geseran bergantung data. Keduanya mengalokasikan ukuran **maksimum** `n*(n-1)/2 + (n-1) + 2`, mengisi via `count++`, lalu **memotong** ke `count` dengan `System.arraycopy` sebelum dikembalikan. Jadi di sini panjang array = `count`, bukan rumus mentah.
 - `Helper.java`: `cekInput` (mengembalikan pesan error atau `null`; pemisah wajib koma, 2-15 data, maksimal 8 karakter per data), `parseInput` (`split`, `trim`), `bandingkan` (angka sebagai angka, angka sebelum teks, teks berdasarkan abjad tanpa peduli huruf besar/kecil), dan penyusun teks penjelasan.
 - `SortingPanel.java`: GUI (input, tombol Mulai/Next Step/Auto Play, bar, label penjelasan) yang hanya **memutar ulang** `Step[]`.
-- `Main.java`: `JFrame` + `JTabbedPane`, satu tab per modul.
+- `Main.java`: `JFrame` + `CardLayout` (menu dan aplikasi) + `JTabbedPane`, satu tab per modul.
 
 Algoritma baru = class baru dengan `generate()` yang mengembalikan `Step[]`. Jangan campur logika algoritma ke dalam kode GUI. Jika `Step` perlu field tambahan (misal `low`, `mid`, `high` untuk Binary Search), tambahkan dengan tetap sederhana.
 
 ## Status
-Selesai:
-- Bubble Sort lengkap: input angka **atau teks**, validasi dengan pesan error spesifik (pemisah harus koma), visualisasi **direset** saat input invalid, Auto Play 1500 ms per langkah (konstanta `JEDA_AUTO`), tinggi bar berdasarkan urutan nilai.
-- Kerangka jendela dengan tab.
-- Minggu 2 (Sorting) selesai: `SelectionSort.java` + `InsertionSort.java` (pola `generate()` + `Helper.bandingkan()`, area terurut kiri via `Step.sortedTo`), dropdown `JComboBox` algoritma di `SortingPanel`, dan teks penjelasan khusus tiap algoritma di `Helper`.
+Selesai (Minggu 1-4):
+- Sorting: Bubble, Selection, Insertion (`generate()` + `Helper.bandingkan()`), dropdown algoritma, panel teori, pemilih kecepatan Auto Play, menu pembuka (`MenuPanel`).
+- Searching: `LinearSearch.java` + `BinarySearch.java` menghasilkan `SearchStep[]` (class terpisah dari `Step`, berisi `low`/`mid`/`high`/`found`). Binary Search mengurutkan data dulu lewat `Helper.urutkan()`. GUI: `SearchingPanel`.
+- Stack/Queue: `StackQueuePanel`, manual dari array kapasitas 8 (Stack: `isi`+`top`; Queue melingkar: `isi`+`depan`+`jumlah`), pesan overflow/underflow.
+- Mode Bandingkan: `BandingkanPanel` + `BarPanel` (dua algoritma sorting berdampingan, statistik perbandingan dan tukar/geser lewat `Helper.hitungPerbandingan`/`hitungPenukaran`).
+- Mode Kuis: `Kuis` (pembuat soal), `Soal`, `KuisPanel`. Lihat spesifikasi di bawah.
+- Font global 18 pt lewat `Main.perbesarFont()` (konstanta `UKURAN_FONT`), jendela 1200x700.
 
-## Yang harus dikerjakan (urut prioritas, sesuai timeline proposal)
-**Minggu 3:** Searching dan Stack/Queue
-- Tab Searching: Linear dan Binary Search. Binary Search wajib data terurut (urutkan dulu atau beri peringatan). Sorot `low`, `mid`, `high`, tampilkan jumlah langkah.
-- Tab Stack/Queue: push/pop dan enqueue/dequeue, **manual dengan array** (kapasitas tetap, tangani penuh/kosong dengan pesan).
-
-**Minggu 4:** Mode Bandingkan, Kuis, integrasi
-- Mode Bandingkan: dua algoritma berdampingan pada data yang sama, tampilkan jumlah langkah dan perbandingan. (Opsional/dipangkas jika waktu mepet.)
-- Mode Kuis: lihat spesifikasi di bawah.
-- Gabungkan semua modul, uji, rapikan tampilan.
+## Yang harus dikerjakan
+Semua fitur di timeline sudah ada. Sisa: uji GUI manual, rapikan tampilan, dan konfirmasi aturan dosen soal lambda/inner class (dipakai di semua panel).
 
 ## Spesifikasi Mode Kuis
 - Soal pilihan ganda "tebak langkah berikutnya" dari 3 modul (Sorting, Searching, Stack/Queue), **5 soal per sesi**, +10 poin per jawaban benar, skor akhir di akhir sesi.
