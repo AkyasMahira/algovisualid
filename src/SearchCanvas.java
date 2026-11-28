@@ -11,8 +11,27 @@ public class SearchCanvas extends JPanel {
         repaint();
     }
 
+    // Satu kotak warna + keterangan; mengembalikan posisi x berikutnya
+    private int gambarLegenda(Graphics g, int x, int y, Color warna, String teks) {
+        g.setColor(warna);
+        g.fillRect(x, y, 16, 16);
+        g.setColor(Tema.TEKS);
+        g.drawString(teks, x + 22, y + 14);
+        return x + 22 + g.getFontMetrics().stringWidth(teks) + 18;
+    }
+
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+        // legenda warna + arti penanda di atas
+        g.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        int lx = 10;
+        lx = gambarLegenda(g, lx, 8, Tema.BIRU, "Masih dicari");
+        lx = gambarLegenda(g, lx, 8, Tema.KUNING, "Sedang dicek");
+        lx = gambarLegenda(g, lx, 8, Tema.HIJAU, "Ditemukan");
+        lx = gambarLegenda(g, lx, 8, Tema.ABU, "Dibuang");
+        g.setColor(Tema.TEKS);
+        g.drawString("L = low (batas kiri), M = mid (tengah), H = high (batas kanan)", 10, 44);
+
         g.setFont(new Font("SansSerif", Font.BOLD, 20));
         if (step == null) return;
         SearchStep s = step;
