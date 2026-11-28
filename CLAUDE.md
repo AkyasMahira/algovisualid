@@ -30,4 +30,4 @@ Algorithms are separated from the UI like recording and replaying a video:
 ## Modules
 Tabs in `Main`: Sorting, Searching, Stack/Queue, Bandingkan, Kuis. Searching uses its own `SearchStep` (with `low`/`mid`/`high`/`found`) instead of extending `Step`, and its `generate()` also preallocates `n + 2` and trims to `count`. `StackQueuePanel` holds the array-based Stack/Queue logic directly in the panel. `Kuis.java` builds questions by running the real `generate()` methods so answers match the animation. Compare mode derives comparison counts from the recorded steps (`Helper.hitungPerbandingan`; Insertion Sort recomputes them because its steps only record shifts and insertions).
 
-All planned features (weeks 1-4) are implemented; remaining work is manual GUI testing and polish. Out of scope: login, database, networking, saving history.
+Colors live only in `Tema.java` (constants + `Tema.pasang()` for panel background/text defaults + `Tema.tombol()` for buttons); use those instead of `new Color(...)` in panels. All planned features (weeks 1-4) are implemented; remaining work is manual GUI testing and polish. Out of scope: login, database, networking, saving history.

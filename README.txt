@@ -14,6 +14,7 @@ Modul (tab):
 
 File utama:
   Main.java            - jendela, menu, tab
+  Tema.java            - warna aplikasi di satu tempat
   *Panel.java          - GUI tiap modul (hanya memutar ulang langkah)
   BarPanel/SearchCanvas/StackQueueCanvas.java - penggambar tiap modul
   BubbleSort/SelectionSort/InsertionSort/LinearSearch/BinarySearch.java

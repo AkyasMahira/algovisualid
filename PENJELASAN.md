@@ -31,6 +31,7 @@ Algoritma **tidak** dijalankan sambil menggambar. Algoritma dijalankan **sekali*
 | File | Peran |
 |---|---|
 | `Main.java` | Titik masuk: jendela, perpindahan menu ↔ aplikasi, ukuran font |
+| `Tema.java` | Semua warna aplikasi di satu tempat + method pewarna tombol |
 | `MenuPanel.java` | Layar menu pembuka |
 | `Step.java` | Data satu langkah **sorting** |
 | `SearchStep.java` | Data satu langkah **searching** |
@@ -40,7 +41,9 @@ Algoritma **tidak** dijalankan sambil menggambar. Algoritma dijalankan **sekali*
 | `SortingPanel.java` | GUI tab Sorting |
 | `SearchingPanel.java` | GUI tab Searching |
 | `StackQueuePanel.java` | GUI **dan** logika tab Stack/Queue |
-| `BarPanel.java` | Menggambar bar untuk satu `Step` (dipakai tab Bandingkan) |
+| `BarPanel.java` | Menggambar bar untuk satu `Step` (tab Sorting dan Bandingkan) |
+| `SearchCanvas.java` | Menggambar kotak-kotak tab Searching |
+| `StackQueueCanvas.java` | Menggambar Stack (vertikal) dan Queue (mendatar) |
 | `BandingkanPanel.java` | GUI tab Bandingkan |
 | `Soal.java` | Data satu soal kuis |
 | `Kuis.java` | Pembuat soal kuis |
@@ -83,6 +86,26 @@ tabs.addTab("Kuis", new KuisPanel());
 - `JTabbedPane` = komponen tab, satu tab per modul.
 - `setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)` = menutup jendela menghentikan program.
 - `perbesarFont(ukuran)` = mengganti font bawaan Swing untuk tombol, label, kolom input, area teks, dropdown, dan tab. Daftar nama komponennya (`"Button.font"`, dst.) disimpan dalam array dan diproses dengan `for`. Ukurannya diatur satu konstanta, `UKURAN_FONT = 18`. Dipanggil **sebelum** komponen dibuat (`new Main()`) supaya semuanya ikut membesar.
+
+## 1b. `Tema.java` - Warna Aplikasi
+
+Semua warna disimpan sebagai konstanta di satu file, jadi mengganti tema cukup mengubah file ini. Setiap warna punya **peran**, dan perannya sama di semua tab:
+
+| Konstanta | Warna | Dipakai untuk |
+|---|---|---|
+| `BIRU` | biru | judul, bar belum diproses, tombol Next Step |
+| `ORANYE` | oranye | tombol Auto Play, aksen menu |
+| `KUNING` | kuning | sedang dibandingkan / dicek |
+| `MERAH` | merah | ditukar, jawaban salah, tombol Pop |
+| `HIJAU` | hijau | terurut, ditemukan, jawaban benar, tombol Mulai |
+| `ABU` | abu muda | dibuang dari pencarian, kotak kosong |
+| `ABU_TUA` | abu tua | tombol sekunder (Menu, Reset, Keluar) |
+| `KREM`, `TEKS` | krem, abu gelap | latar dan teks |
+
+- `Tema.pasang()` mengatur latar krem dan warna teks untuk semua panel lewat `UIManager.put(...)`. Dipanggil di `main`, **sebelum** komponen dibuat.
+- `Tema.tombol(tombol, warna)` mewarnai satu tombol: `setBackground`, `setForeground(Color.WHITE)`, `setOpaque(true)`, `setBorderPainted(false)`.
+
+---
 
 ## 2. `MenuPanel.java` - Layar Menu
 
@@ -275,14 +298,17 @@ Method utama:
 - `toggleAuto()`: Play/Pause; jika data belum diproses panggil `start()` dulu; jika sudah di akhir, putar ulang dari awal.
 - `tampilkanLangkah()`: isi label penjelasan dan penghitung, lalu `canvas.setStep(...)` yang menggambar ulang bar.
 
-**Menggambar** dilakukan `BarPanel` (extends `JPanel`, file sendiri) yang meng-override `paintComponent`. Tinggi bar dihitung dari **urutan nilai** (1 = terkecil), yaitu berapa elemen lain yang lebih kecil, bukan dari nilai mentah, sehingga angka dan teks sama-sama bisa digambar. Warna: hijau = terurut, merah = dibandingkan dan ditukar, kuning = dibandingkan saja, biru = normal.
+**Menggambar** dilakukan `BarPanel` (extends `JPanel`, file sendiri) yang meng-override `paintComponent`. Tinggi bar dihitung dari **urutan nilai** (1 = terkecil), yaitu berapa elemen lain yang lebih kecil, bukan dari nilai mentah, sehingga angka dan teks sama-sama bisa digambar. Warna: hijau = terurut, merah = dibandingkan dan ditukar, kuning = dibandingkan saja, biru = normal. Selain itu `BarPanel` menggambar:
+- **legenda warna** di atas (kotak warna + keterangan),
+- **nilai** di atas tiap bar dan **indeks** `[0]`, `[1]`, ... di bawahnya,
+- **penanda posisi** di bawah bar yang sedang disorot: Bubble dan Insertion memakai `j` dan `j+1`; Selection memakai `min` dan `j` saat membandingkan, lalu `i` dan `min` saat menukar. Nama penanda ditentukan `namaPenanda()` berdasarkan algoritma yang diberikan lewat `setAlgoritma()`.
 
 ### `SearchingPanel.java`
 
 Strukturnya mirip `SortingPanel` (dropdown Linear/Binary, kolom Data, kolom Cari, Mulai/Next/Auto, jeda tetap 1000 ms).
 
 - `start()` memeriksa data (`cekInput`) dan target (satu nilai, tanpa koma atau spasi). Untuk Binary Search, data **diurutkan dulu** dengan `Helper.urutkan()` dan pengguna diberi tahu di teks info.
-- `SearchCanvas` (file sendiri) menggambar kotak-kotak data dengan nomor indeks di atas dan penanda **L** (low), **M** (mid), **H** (high) di bawah. Kotak di luar rentang pencarian menjadi abu-abu, kotak `mid` kuning, dan hijau jika ditemukan.
+- `SearchCanvas` (file sendiri) menggambar kotak-kotak data dengan nomor indeks di atas dan penanda **L** (low), **M** (mid), **H** (high) di bawah. Kotak di luar rentang pencarian menjadi abu-abu, kotak `mid` kuning, dan hijau jika ditemukan. Di atas gambar ada legenda warna dan keterangan arti L, M, H.
 
 ### `StackQueuePanel.java`
 
@@ -293,6 +319,8 @@ Berbeda dari modul lain: tidak ada `generate()`. Pengguna menekan tombol dan str
 - Penuh dan kosong ditangani dengan pesan **overflow** (`top == KAPASITAS` atau `jumlah == KAPASITAS`) dan **underflow** (`top == 0` atau `jumlah == 0`).
 - Dropdown mengganti nama tombol (Push/Pop atau Enqueue/Dequeue) dan mengosongkan data.
 - Gambar dibuat oleh `StackQueueCanvas` (file sendiri). Panel mengirim isi terbaru lewat `gambarUlang()` yang memanggil `canvas.setData(isi, top, depan, jumlah, modeStack())`.
+  - **Stack digambar vertikal**: `isi[0]` di dasar, elemen baru menumpuk ke atas, dan penanda `<- top` menunjuk puncak. Bentuk ini membuat sifat LIFO langsung terlihat.
+  - **Queue digambar mendatar** dengan penanda `depan` dan `belakang`. Setelah Dequeue, kotak yang kosong ada di kiri dan `depan` bergeser, sehingga terlihat bahwa antrian berputar.
 
 ### `BarPanel.java` dan `BandingkanPanel.java`
 
@@ -323,8 +351,9 @@ Prinsip utamanya: **jawaban benar diambil dari hasil algoritma itu sendiri**, bu
 ### `KuisPanel.java`
 - Satu tombol bawah dipakai untuk beberapa fungsi: Mulai Kuis, Soal Berikutnya, Lihat Skor, dan Main Lagi (lewat method `lanjut()`).
 - `tampilSoal()` membuat soal baru dan menampilkan pilihan sebagai tombol.
-- `jawab(pilihan)` membandingkan dengan `pilihan.equals(soal.jawaban)`; jika benar, `skor += Kuis.POIN`. Lalu menampilkan "BENAR!" atau "SALAH. Jawaban yang benar: ..." beserta `soal.penjelasan`. Tombol pilihan dinonaktifkan agar tidak bisa dijawab dua kali.
-- `tampilSkorAkhir()` menampilkan skor dari total 50 dan pesan sesuai skor.
+- `jawab(pilihan)` membandingkan dengan `pilihan.equals(soal.jawaban)`; jika benar, `skor += Kuis.POIN`. Lalu menampilkan "BENAR!" atau "SALAH. Jawaban yang benar: ..." beserta `soal.penjelasan`. Pengulangan jawaban dicegah oleh `if (sudahJawab) return;`. Setelah dijawab, tombol diwarnai: jawaban benar hijau, pilihan pemain yang salah merah, sisanya abu. Kotak penjelasan berlatar hijau muda (benar) atau merah muda (salah).
+- `tampilSkorAkhir()` menampilkan skor dari total 50 dan pesan sesuai skor, dengan font besar (40 pt).
+- `JProgressBar` di atas menunjukkan berapa soal dari 5 yang sudah dijawab.
 
 ---
 

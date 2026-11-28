@@ -46,10 +46,11 @@ Selesai (Minggu 1-4):
 - Mode Bandingkan: `BandingkanPanel` + `BarPanel` (dua algoritma sorting berdampingan, statistik perbandingan dan tukar/geser lewat `Helper.hitungPerbandingan`/`hitungPenukaran`).
 - Mode Kuis: `Kuis` (pembuat soal), `Soal`, `KuisPanel`. Lihat spesifikasi di bawah.
 - Font global 18 pt lewat `Main.perbesarFont()` (konstanta `UKURAN_FONT`), jendela 1200x700.
+- Tampilan tema C (cerah): semua warna ada di `Tema.java` (jangan menulis `new Color(...)` langsung di panel; pakai konstanta `Tema`), tombol diwarnai lewat `Tema.tombol()`. `BarPanel` punya legenda, nilai, indeks, dan penanda posisi (`j`, `j+1`, `min`, `i`). Stack digambar vertikal, Queue mendatar. Kuis: tombol jawaban berwarna hijau/merah, progress bar, skor akhir besar.
 - Disederhanakan untuk pemula: tanpa lambda (semua panel `implements ActionListener` + satu `actionPerformed` dengan `e.getSource()`), tanpa inner class (`BarPanel`, `SearchCanvas`, `StackQueueCanvas` di file sendiri), tanpa `Runnable`, ternary `? :`, dan `try/catch` (`Helper.isAngka` memakai loop `charAt`).
 
 ## Yang harus dikerjakan
-Semua fitur di timeline sudah ada. Sisa: uji GUI manual, rapikan tampilan, dan konfirmasi aturan dosen soal generics `JComboBox<String>` (7 tempat di 4 panel; jika dilarang, buang `<String>` dan `<>`).
+Semua fitur di timeline sudah ada. Sisa: uji GUI manual, rapikan tampilan, dan cek tombol berwarna di macOS asli (tombol Swing bawaan Mac kadang mengabaikan `setBackground`), dan konfirmasi aturan dosen soal generics `JComboBox<String>` (7 tempat di 4 panel; jika dilarang, buang `<String>` dan `<>`).
 
 ## Spesifikasi Mode Kuis
 - Soal pilihan ganda "tebak langkah berikutnya" dari 3 modul (Sorting, Searching, Stack/Queue), **5 soal per sesi**, +10 poin per jawaban benar, skor akhir di akhir sesi.
