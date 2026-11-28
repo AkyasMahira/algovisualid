@@ -69,6 +69,19 @@ public class Helper {
         return x.compareToIgnoreCase(y);
     }
 
+    // Mengurutkan array di tempat (Selection Sort sederhana) memakai bandingkan()
+    static void urutkan(String[] data) {
+        for (int i = 0; i < data.length - 1; i++) {
+            int min = i;
+            for (int j = i + 1; j < data.length; j++) {
+                if (bandingkan(data[j], data[min]) < 0) min = j;
+            }
+            String temp = data[i];
+            data[i] = data[min];
+            data[min] = temp;
+        }
+    }
+
     static String explainCompare(String x, String y) {
         if (bandingkan(x, y) > 0) {
             return "Bandingkan " + x + " dan " + y + ": " + x + " lebih besar, maka ditukar.";

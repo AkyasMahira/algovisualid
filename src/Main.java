@@ -13,7 +13,9 @@ public class Main {
             JPanel appPanel = new JPanel(new BorderLayout());
             JTabbedPane tabs = new JTabbedPane();
             tabs.addTab("Sorting", new SortingPanel());
-            // TODO: tab Searching, Stack/Queue, Kuis
+            tabs.addTab("Searching", new SearchingPanel());
+            tabs.addTab("Stack/Queue", new StackQueuePanel());
+            // TODO: tab Kuis
             appPanel.add(tabs, BorderLayout.CENTER);
 
             // tombol kembali ke menu di atas aplikasi
@@ -31,7 +33,7 @@ public class Main {
             kartu.show(wadah, "menu");
 
             frame.add(wadah);
-            frame.setSize(800, 500);
+            frame.setSize(900, 500);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);

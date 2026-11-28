@@ -17,7 +17,7 @@ public class MenuPanel extends JPanel {
         judul.setFont(new Font("SansSerif", Font.BOLD, 32));
         judul.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel sub = new JLabel("Visualisasi Algoritma - Sorting");
+        JLabel sub = new JLabel("Visualisasi Algoritma - Sorting, Searching, Stack/Queue");
         sub.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         startBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
