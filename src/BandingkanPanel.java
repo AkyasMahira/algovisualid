@@ -100,6 +100,8 @@ public class BandingkanPanel extends JPanel implements ActionListener {
         kananSteps = jalankan(kananBox.getSelectedIndex(), data);
         kiriNo = 0;
         kananNo = 0;
+        kiriBar.setAlgoritma(kiriBox.getSelectedIndex());
+        kananBar.setAlgoritma(kananBox.getSelectedIndex());
         nextBtn.setEnabled(true);
         tampilkan();
         timer.start();

@@ -117,6 +117,7 @@ public class SortingPanel extends JPanel implements ActionListener {
             steps = BubbleSort.generate(data);
         }
         current = 0;
+        canvas.setAlgoritma(pilihan); // agar penanda (j, min, ...) sesuai algoritma
         nextBtn.setEnabled(true);
         autoBtn.setEnabled(true);
         tampilkanLangkah();
