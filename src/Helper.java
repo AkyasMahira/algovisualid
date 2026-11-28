@@ -46,13 +46,21 @@ public class Helper {
         return parts;
     }
 
+    // true jika s berisi bilangan bulat (boleh diawali minus), dicek huruf per huruf
     static boolean isAngka(String s) {
-        try {
-            Integer.parseInt(s);
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
+        int mulai = 0;
+        if (s.length() > 0 && s.charAt(0) == '-') {
+            mulai = 1;
         }
+        if (s.length() == mulai) {
+            return false; // kosong atau hanya "-"
+        }
+        for (int i = mulai; i < s.length(); i++) {
+            if (!Character.isDigit(s.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // <0 jika x sebelum y, 0 jika sama, >0 jika x setelah y

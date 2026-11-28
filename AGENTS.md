@@ -46,9 +46,10 @@ Selesai (Minggu 1-4):
 - Mode Bandingkan: `BandingkanPanel` + `BarPanel` (dua algoritma sorting berdampingan, statistik perbandingan dan tukar/geser lewat `Helper.hitungPerbandingan`/`hitungPenukaran`).
 - Mode Kuis: `Kuis` (pembuat soal), `Soal`, `KuisPanel`. Lihat spesifikasi di bawah.
 - Font global 18 pt lewat `Main.perbesarFont()` (konstanta `UKURAN_FONT`), jendela 1200x700.
+- Disederhanakan untuk pemula: tanpa lambda (semua panel `implements ActionListener` + satu `actionPerformed` dengan `e.getSource()`), tanpa inner class (`BarPanel`, `SearchCanvas`, `StackQueueCanvas` di file sendiri), tanpa `Runnable`, ternary `? :`, dan `try/catch` (`Helper.isAngka` memakai loop `charAt`).
 
 ## Yang harus dikerjakan
-Semua fitur di timeline sudah ada. Sisa: uji GUI manual, rapikan tampilan, dan konfirmasi aturan dosen soal lambda/inner class (dipakai di semua panel).
+Semua fitur di timeline sudah ada. Sisa: uji GUI manual, rapikan tampilan, dan konfirmasi aturan dosen soal generics `JComboBox<String>` (7 tempat di 4 panel; jika dilarang, buang `<String>` dan `<>`).
 
 ## Spesifikasi Mode Kuis
 - Soal pilihan ganda "tebak langkah berikutnya" dari 3 modul (Sorting, Searching, Stack/Queue), **5 soal per sesi**, +10 poin per jawaban benar, skor akhir di akhir sesi.
@@ -63,7 +64,7 @@ Aplikasi harus tetap memakai: **variable, string function (`split`, `trim`, `par
 - Kerjakan **satu modul per permintaan**. Jangan menulis ulang seluruh project.
 - Setelah menulis kode, **jelaskan singkat per method** dalam Bahasa Indonesia agar mahasiswa bisa mempelajarinya. Pengguna harus paham kodenya sebelum dikumpulkan.
 - Sebelum mengubah struktur yang sudah ada (`Step`, pola `generate()`), tanyakan dulu.
-- Jika ada aturan dosen yang belum jelas (misalnya lambda atau inner class, yang saat ini dipakai di `SortingPanel`), tandai sebagai pertanyaan, jangan asumsikan.
+- Jika ada aturan dosen yang belum jelas (misalnya generics `JComboBox<String>`), tandai sebagai pertanyaan, jangan asumsikan. Jangan memperkenalkan lagi lambda, inner/anonymous class, ternary, atau `try/catch`.
 - Selalu compile dan uji logika sebelum menyerahkan kode. Batasi input maksimal sekitar 15 angka agar tampilan jelas.
 
 ## Di luar scope

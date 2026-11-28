@@ -44,7 +44,8 @@ public class Kuis {
             + "Data sekarang: " + gabung(sebelum.data) + "\n"
             + "Langkah berikutnya membandingkan " + x + " (posisi " + s.a + ") dan "
             + y + " (posisi " + s.b + ").\nApa yang terjadi?";
-        String jawaban = s.swapped ? "Ditukar" : "Tidak ditukar";
+        String jawaban = "Tidak ditukar";
+        if (s.swapped) jawaban = "Ditukar";
         return new Soal(pertanyaan, new String[]{"Ditukar", "Tidak ditukar"}, jawaban, s.text);
     }
 
@@ -67,7 +68,8 @@ public class Kuis {
         }
         Helper.urutkan(data);
         // target: separuh kemungkinan ada di data, separuh acak
-        String target = (acak(2) == 0) ? data[acak(n)] : "" + (1 + acak(40));
+        String target = "" + (1 + acak(40));
+        if (acak(2) == 0) target = data[acak(n)];
         SearchStep[] steps = BinarySearch.generate(data, target);
 
         // hitung langkah pengecekan (yang punya mid) lalu pilih satu secara acak
@@ -128,8 +130,12 @@ public class Kuis {
             penjelasan = "Queue bersifat FIFO (First In First Out): yang pertama masuk, yaitu "
                 + keluar + ", keluar lebih dulu.";
         }
-        String nama = stack ? "Stack" : "Queue";
-        String aksi = stack ? "Pop" : "Dequeue";
+        String nama = "Queue";
+        String aksi = "Dequeue";
+        if (stack) {
+            nama = "Stack";
+            aksi = "Pop";
+        }
         String pertanyaan = "Nilai dimasukkan berurutan ke dalam " + nama + ": " + gabung(nilai) + ".\n"
             + "Lalu dilakukan " + aksi + " satu kali.\nNilai mana yang keluar?";
         return new Soal(pertanyaan, nilai, keluar, penjelasan);

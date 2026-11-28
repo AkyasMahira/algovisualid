@@ -1,13 +1,18 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 // Layar menu pembuka: judul + tombol Mulai dan Keluar
-public class MenuPanel extends JPanel {
+public class MenuPanel extends JPanel implements ActionListener {
     private JButton startBtn = new JButton("Mulai");
     private JButton exitBtn = new JButton("Keluar");
+    private CardLayout kartu;
+    private JPanel wadah;
 
-    // callback: dijalankan saat tombol Mulai diklik (diserahkan oleh Main)
-    MenuPanel(Runnable onStart) {
+    // kartu dan wadah milik Main, dipakai untuk pindah ke layar "app"
+    MenuPanel(CardLayout kartu, JPanel wadah) {
+        this.kartu = kartu;
+        this.wadah = wadah;
         setLayout(new GridBagLayout());
 
         JPanel isi = new JPanel();
@@ -32,7 +37,15 @@ public class MenuPanel extends JPanel {
         isi.add(exitBtn);
         add(isi);
 
-        startBtn.addActionListener(e -> onStart.run());
-        exitBtn.addActionListener(e -> System.exit(0));
+        startBtn.addActionListener(this);
+        exitBtn.addActionListener(this);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == startBtn) {
+            kartu.show(wadah, "app");
+        } else {
+            System.exit(0); // 0 = keluar normal
+        }
     }
 }

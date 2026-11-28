@@ -1,8 +1,9 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 // Mode Bandingkan: dua algoritma sorting berdampingan pada data yang sama
-public class BandingkanPanel extends JPanel {
+public class BandingkanPanel extends JPanel implements ActionListener {
     private static final String[] NAMA = {"Bubble Sort", "Selection Sort", "Insertion Sort"};
     private JComboBox<String> kiriBox = new JComboBox<>(NAMA);
     private JComboBox<String> kananBox = new JComboBox<>(NAMA);
@@ -41,21 +42,34 @@ public class BandingkanPanel extends JPanel {
 
         // dua kolom: kiri dan kanan, masing-masing judul + bar + statistik
         JPanel tengah = new JPanel(new GridLayout(1, 2, 10, 0));
-        tengah.add(buatKolom(kiriBox, kiriBar, kiriStat));
-        tengah.add(buatKolom(kananBox, kananBar, kananStat));
+        tengah.add(buatKolom(kiriBar, kiriStat));
+        tengah.add(buatKolom(kananBar, kananStat));
         add(tengah, BorderLayout.CENTER);
         add(infoLabel, BorderLayout.SOUTH);
 
         nextBtn.setEnabled(false);
-        timer = new Timer(JEDA, e -> next());
-        startBtn.addActionListener(e -> start());
-        nextBtn.addActionListener(e -> next());
-        autoBtn.addActionListener(e -> toggleAuto());
-        kiriBox.addActionListener(e -> reset());
-        kananBox.addActionListener(e -> reset());
+        timer = new Timer(JEDA, this);
+        startBtn.addActionListener(this);
+        nextBtn.addActionListener(this);
+        autoBtn.addActionListener(this);
+        kiriBox.addActionListener(this);
+        kananBox.addActionListener(this);
     }
 
-    private JPanel buatKolom(JComboBox<String> box, BarPanel bar, JLabel stat) {
+    public void actionPerformed(ActionEvent e) {
+        Object sumber = e.getSource();
+        if (sumber == startBtn) {
+            start();
+        } else if (sumber == nextBtn || sumber == timer) {
+            next();
+        } else if (sumber == autoBtn) {
+            toggleAuto();
+        } else if (sumber == kiriBox || sumber == kananBox) {
+            reset();
+        }
+    }
+
+    private JPanel buatKolom(BarPanel bar, JLabel stat) {
         JPanel kolom = new JPanel(new BorderLayout());
         kolom.setBorder(BorderFactory.createLineBorder(Color.GRAY));
         kolom.add(bar, BorderLayout.CENTER);

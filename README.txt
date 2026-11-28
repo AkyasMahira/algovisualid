@@ -15,6 +15,7 @@ Modul (tab):
 File utama:
   Main.java            - jendela, menu, tab
   *Panel.java          - GUI tiap modul (hanya memutar ulang langkah)
+  BarPanel/SearchCanvas/StackQueueCanvas.java - penggambar tiap modul
   BubbleSort/SelectionSort/InsertionSort/LinearSearch/BinarySearch.java
                        - algoritma, mencatat tiap langkah ke array
   Step.java, SearchStep.java - data satu langkah

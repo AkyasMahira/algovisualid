@@ -1,8 +1,9 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 // Mode Kuis: 5 soal per sesi, +10 poin tiap jawaban benar, selalu ada penjelasan
-public class KuisPanel extends JPanel {
+public class KuisPanel extends JPanel implements ActionListener {
     private JLabel statusLabel = new JLabel(" ");
     private JTextArea soalArea = new JTextArea();
     private JButton[] pilihBtn = new JButton[3];
@@ -31,8 +32,7 @@ public class KuisPanel extends JPanel {
         JPanel tombol = new JPanel(new GridLayout(3, 1, 5, 5));
         for (int i = 0; i < pilihBtn.length; i++) {
             pilihBtn[i] = new JButton("-");
-            // teks tombol dipakai sebagai jawaban pemain
-            pilihBtn[i].addActionListener(e -> jawab(((JButton) e.getSource()).getText()));
+            pilihBtn[i].addActionListener(this);
             tombol.add(pilihBtn[i]);
         }
 
@@ -42,10 +42,23 @@ public class KuisPanel extends JPanel {
         tengah.add(new JScrollPane(hasilArea));
         add(tengah, BorderLayout.CENTER);
 
-        lanjutBtn.addActionListener(e -> lanjut());
+        lanjutBtn.addActionListener(this);
         add(lanjutBtn, BorderLayout.SOUTH);
 
         tampilAwal();
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == lanjutBtn) {
+            lanjut();
+            return;
+        }
+        // selain tombol lanjut, berarti salah satu tombol pilihan; teks tombol = jawaban pemain
+        for (int i = 0; i < pilihBtn.length; i++) {
+            if (e.getSource() == pilihBtn[i]) {
+                jawab(pilihBtn[i].getText());
+            }
+        }
     }
 
     private void tampilAwal() {
@@ -95,7 +108,11 @@ public class KuisPanel extends JPanel {
         for (int i = 0; i < pilihBtn.length; i++) {
             pilihBtn[i].setEnabled(false);
         }
-        lanjutBtn.setText(nomor == Kuis.JUMLAH_SOAL - 1 ? "Lihat Skor" : "Soal Berikutnya");
+        if (nomor == Kuis.JUMLAH_SOAL - 1) {
+            lanjutBtn.setText("Lihat Skor");
+        } else {
+            lanjutBtn.setText("Soal Berikutnya");
+        }
         lanjutBtn.setEnabled(true);
     }
 

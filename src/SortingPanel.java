@@ -1,8 +1,10 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 // Panel modul Sorting: input, kontrol, gambar bar, penjelasan
-public class SortingPanel extends JPanel {
+// "implements ActionListener": semua klik tombol/dropdown/timer masuk ke actionPerformed
+public class SortingPanel extends JPanel implements ActionListener {
     private JComboBox<String> algoBox = new JComboBox<>(new String[]{"Bubble Sort", "Selection Sort", "Insertion Sort"});
     private JComboBox<String> speedBox = new JComboBox<>(new String[]{"Cepat", "Normal", "Lambat"});
     private JTextField inputField = new JTextField("5,3,8,1,9,2", 20);
@@ -12,7 +14,7 @@ public class SortingPanel extends JPanel {
     private JButton nextBtn = new JButton("Next Step");
     private JButton autoBtn = new JButton("Auto Play");
     private JTextArea teoriArea = new JTextArea(Helper.penjelasanAlgoritma(0));
-    private Canvas canvas = new Canvas();
+    private BarPanel canvas = new BarPanel();
 
     private static final int JEDA_CEPAT = 400;
     private static final int JEDA_NORMAL = 800;
@@ -53,32 +55,42 @@ public class SortingPanel extends JPanel {
         add(south, BorderLayout.SOUTH);
 
         nextBtn.setEnabled(false);
-        // Auto Play aktif sejak awal; kalau data belum diproses, toggleAuto() akan memanggil start() dulu
-        autoBtn.setEnabled(true);
 
-        startBtn.addActionListener(e -> start());
-        nextBtn.addActionListener(e -> next());
-        autoBtn.addActionListener(e -> toggleAuto());
-        // ganti algoritma = mulai ulang visualisasi agar bar tidak menampilkan hasil algoritma lama
-        algoBox.addActionListener(e -> {
+        // pilih "Normal" dulu, baru buat timer dan pasang listener
+        speedBox.setSelectedItem("Normal");
+        timer = new Timer(jedaTerpilih(), this); // timer memanggil actionPerformed tiap jeda
+
+        startBtn.addActionListener(this);
+        nextBtn.addActionListener(this);
+        autoBtn.addActionListener(this);
+        algoBox.addActionListener(this);
+        speedBox.addActionListener(this);
+    }
+
+    // Satu pintu untuk semua kejadian; e.getSource() memberi tahu komponen mana yang memicu
+    public void actionPerformed(ActionEvent e) {
+        Object sumber = e.getSource();
+        if (sumber == startBtn) {
+            start();
+        } else if (sumber == nextBtn || sumber == timer) {
+            next();
+        } else if (sumber == autoBtn) {
+            toggleAuto();
+        } else if (sumber == algoBox) {
+            // ganti algoritma = mulai ulang visualisasi, teori ikut berganti
             resetVisualisasi();
-            // teori di bawah ikut berganti sesuai algoritma yang dipilih
             teoriArea.setText(Helper.penjelasanAlgoritma(algoBox.getSelectedIndex()));
             infoLabel.setText("Algoritma dipilih. Klik Mulai untuk menjalankan.");
-        });
-        // ganti kecepatan = langsung terapkan jeda baru ke timer
-        speedBox.addActionListener(e -> timer.setDelay(jedaTerpilih()));
-        // "Normal" jadi kecepatan awal (timer dibuat dulu agar listener di atas aman)
-        timer = new Timer(jedaTerpilih(), e -> next());
-        speedBox.setSelectedItem("Normal");
-        timer.setDelay(jedaTerpilih());
+        } else if (sumber == speedBox) {
+            timer.setDelay(jedaTerpilih());
+        }
     }
 
     // Mengubah pilihan kecepatan menjadi jeda dalam milidetik
     private int jedaTerpilih() {
         String pilihan = (String) speedBox.getSelectedItem();
-        if ("Cepat".equals(pilihan)) return JEDA_CEPAT;
-        if ("Lambat".equals(pilihan)) return JEDA_LAMBAT;
+        if (pilihan.equals("Cepat")) return JEDA_CEPAT;
+        if (pilihan.equals("Lambat")) return JEDA_LAMBAT;
         return JEDA_NORMAL;
     }
 
@@ -119,7 +131,7 @@ public class SortingPanel extends JPanel {
         nextBtn.setEnabled(false);
         autoBtn.setEnabled(true);
         counterLabel.setText("Langkah: 0");
-        canvas.repaint();
+        canvas.setStep(null);
     }
 
     private void next() {
@@ -152,6 +164,7 @@ public class SortingPanel extends JPanel {
             if (current >= steps.length - 1) {
                 current = 0;
                 tampilkanLangkah();
+                nextBtn.setEnabled(true);
             }
             timer.setDelay(jedaTerpilih());
             timer.start();
@@ -162,32 +175,6 @@ public class SortingPanel extends JPanel {
     private void tampilkanLangkah() {
         infoLabel.setText(steps[current].text);
         counterLabel.setText("Langkah: " + current + " / " + (steps.length - 1));
-        canvas.repaint();
-    }
-
-    // Menggambar bar array
-    private class Canvas extends JPanel {
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            g.setFont(new Font("SansSerif", Font.BOLD, 20)); // teks di gambar
-            if (steps.length == 0) return;
-            Step s = steps[current];
-            int n = s.data.length;
-            int w = getWidth() / n;
-            for (int i = 0; i < n; i++) {
-                // tinggi bar = urutan nilai (1 = terkecil), jadi angka dan huruf sama-sama bisa digambar
-                int urutan = 1;
-                for (int k = 0; k < n; k++) {
-                    if (Helper.bandingkan(s.data[k], s.data[i]) < 0) urutan++;
-                }
-                int h = urutan * (getHeight() - 40) / n;
-                if (i >= s.sortedFrom || i <= s.sortedTo) g.setColor(new Color(120, 200, 120)); // terurut (kanan untuk Bubble, kiri untuk Selection/Insertion)
-                else if (i == s.a || i == s.b) g.setColor(s.swapped ? new Color(230, 90, 90) : new Color(240, 200, 60));
-                else g.setColor(new Color(100, 150, 220));
-                g.fillRect(i * w + 4, getHeight() - h - 20, w - 8, h);
-                g.setColor(Color.BLACK);
-                g.drawString(s.data[i], i * w + w / 2 - 6, getHeight() - 5);
-            }
-        }
+        canvas.setStep(steps[current]);
     }
 }

@@ -50,38 +50,57 @@ Algoritma **tidak** dijalankan sambil menggambar. Algoritma dijalankan **sekali*
 
 ## 1. `Main.java` - Titik Masuk
 
-`Main` memakai **`CardLayout`** untuk berpindah antara dua layar: `"menu"` dan `"app"`.
+`Main` adalah jendela itu sendiri (`extends JFrame`) dan menangani klik tombol **Menu** sendiri (`implements ActionListener`). Ia memakai **`CardLayout`** untuk berpindah antara dua layar: `"menu"` dan `"app"`.
 
 ```java
-perbesarFont(UKURAN_FONT);
-...
-JTabbedPane tabs = new JTabbedPane();
+public class Main extends JFrame implements ActionListener {
+    Main() {
+        ...
+        JTabbedPane tabs = new JTabbedPane();
 tabs.addTab("Sorting", new SortingPanel());
 tabs.addTab("Searching", new SearchingPanel());
 tabs.addTab("Stack/Queue", new StackQueuePanel());
 tabs.addTab("Bandingkan", new BandingkanPanel());
 tabs.addTab("Kuis", new KuisPanel());
-...
-MenuPanel menuPanel = new MenuPanel(() -> kartu.show(wadah, "app"));
-menuBtn.addActionListener(e -> kartu.show(wadah, "menu"));
+        ...
+        wadah.add(new MenuPanel(kartu, wadah), "menu");
+        menuBtn.addActionListener(this);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        kartu.show(wadah, "menu"); // tombol Menu diklik
+    }
+
+    public static void main(String[] args) {
+        perbesarFont(UKURAN_FONT);
+        new Main();
+    }
+}
 ```
 
 - `JFrame` = jendela aplikasi (ukuran 1200 x 700).
 - `CardLayout` = menumpuk beberapa panel seperti kartu; hanya satu yang terlihat, diganti dengan `show(wadah, "nama")`.
 - `JTabbedPane` = komponen tab, satu tab per modul.
-- `SwingUtilities.invokeLater(...)` = pola baku Swing agar kode GUI jalan di thread khusus GUI.
 - `setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)` = menutup jendela menghentikan program.
-- `perbesarFont(ukuran)` = mengganti semua font bawaan Swing (tombol, label, input, dropdown) ke ukuran yang sama dengan looping isi `UIManager`. Ukurannya diatur satu konstanta, `UKURAN_FONT = 18`. Dipanggil **sebelum** komponen dibuat supaya semuanya ikut membesar.
+- `perbesarFont(ukuran)` = mengganti font bawaan Swing untuk tombol, label, kolom input, area teks, dropdown, dan tab. Daftar nama komponennya (`"Button.font"`, dst.) disimpan dalam array dan diproses dengan `for`. Ukurannya diatur satu konstanta, `UKURAN_FONT = 18`. Dipanggil **sebelum** komponen dibuat (`new Main()`) supaya semuanya ikut membesar.
 
 ## 2. `MenuPanel.java` - Layar Menu
 
 Menyusun judul, subjudul, tombol **Mulai**, dan tombol **Keluar** dari atas ke bawah (`BoxLayout.Y_AXIS`), dan ditaruh di tengah dengan `GridBagLayout`.
 
 ```java
-MenuPanel(Runnable onStart) { ... startBtn.addActionListener(e -> onStart.run()); }
+MenuPanel(CardLayout kartu, JPanel wadah) { ... }
+
+public void actionPerformed(ActionEvent e) {
+    if (e.getSource() == startBtn) {
+        kartu.show(wadah, "app");
+    } else {
+        System.exit(0);
+    }
+}
 ```
 
-`Runnable onStart` adalah **callback**: fungsi yang "dititipkan" oleh `Main`. Saat Mulai diklik, `onStart.run()` dipanggil dan `Main` pindah ke layar aplikasi. `System.exit(0)` pada tombol Keluar artinya keluar normal.
+`Main` menyerahkan `kartu` dan `wadah` ke `MenuPanel` lewat constructor. Saat **Mulai** diklik, `MenuPanel` sendiri memanggil `kartu.show(wadah, "app")` untuk pindah layar. `System.exit(0)` pada tombol Keluar artinya keluar normal.
 
 ---
 
@@ -130,7 +149,7 @@ Linear Search hanya memakai `mid` (posisi yang sedang dicek) dan mengisi `low`/`
 static int bandingkan(String x, String y)  // <0 jika x sebelum y, 0 sama, >0 x setelah y
 ```
 
-- Dua angka: dibandingkan **sebagai angka** (`10` lebih besar dari `9`). `isAngka` mengeceknya dengan `Integer.parseInt` di dalam `try/catch`.
+- Dua angka: dibandingkan **sebagai angka** (`10` lebih besar dari `9`). `isAngka` mengeceknya huruf per huruf: boleh diawali `-`, lalu setiap karakter harus digit (`Character.isDigit`).
 - Angka selalu **sebelum** teks.
 - Dua teks: berdasarkan abjad tanpa peduli huruf besar/kecil (`compareToIgnoreCase`).
 
@@ -230,27 +249,40 @@ Perulangan `while (low <= high)` berhenti jika ditemukan atau rentang habis. Jum
 
 ### `SortingPanel.java`
 
-- Komponen: dropdown algoritma, dropdown kecepatan, kolom data, tombol Mulai/Next Step/Auto Play, label penjelasan, label langkah, `JTextArea` teori di dalam `JScrollPane`, dan `Canvas` untuk menggambar.
-- Layout `BorderLayout`: atas = kontrol, tengah = `Canvas`, bawah = label dan teori.
+- Komponen: dropdown algoritma, dropdown kecepatan, kolom data, tombol Mulai/Next Step/Auto Play, label penjelasan, label langkah, `JTextArea` teori di dalam `JScrollPane`, dan `BarPanel` untuk menggambar bar.
+- Layout `BorderLayout`: atas = kontrol, tengah = `BarPanel`, bawah = label dan teori.
 - **Kecepatan**: `JEDA_CEPAT = 400`, `JEDA_NORMAL = 800`, `JEDA_LAMBAT = 1500` ms. `jedaTerpilih()` mengubah pilihan dropdown menjadi jeda; mengganti pilihan langsung memanggil `timer.setDelay(...)`.
 - **`Timer`** = jam internal Swing yang memanggil `next()` tiap jeda, sehingga animasi berjalan otomatis. `timer` dibuat **sebelum** `speedBox.setSelectedItem("Normal")`, karena memilih item memicu listener yang memakai `timer` (kalau belum ada: `NullPointerException`).
-- **Event listener** memakai lambda: `startBtn.addActionListener(e -> start());`.
+- **Event listener**: class ini `implements ActionListener`, dan semua komponen didaftarkan dengan `addActionListener(this)`. Semua kejadian (tombol, dropdown, dan `Timer`) masuk ke satu method `actionPerformed`, yang membedakan sumbernya dengan `e.getSource()`:
+
+```java
+public void actionPerformed(ActionEvent e) {
+    Object sumber = e.getSource();
+    if (sumber == startBtn) {
+        start();
+    } else if (sumber == nextBtn || sumber == timer) {
+        next();
+    } else if (sumber == autoBtn) {
+        toggleAuto();
+    } ...
+}
+```
 
 Method utama:
 - `start()`: validasi (`Helper.cekInput`), pilih `generate()` sesuai dropdown, set `current = 0`, tampilkan langkah 0, jalankan timer.
 - `resetVisualisasi()`: hentikan timer, kosongkan `steps`, nonaktifkan Next (dipakai saat input tidak valid atau ganti algoritma).
 - `next()`: maju satu langkah; di langkah terakhir timer berhenti dan Next dinonaktifkan.
 - `toggleAuto()`: Play/Pause; jika data belum diproses panggil `start()` dulu; jika sudah di akhir, putar ulang dari awal.
-- `tampilkanLangkah()`: isi label penjelasan dan penghitung, lalu `canvas.repaint()`.
+- `tampilkanLangkah()`: isi label penjelasan dan penghitung, lalu `canvas.setStep(...)` yang menggambar ulang bar.
 
-**`Canvas`** (inner class, extends `JPanel`) meng-override `paintComponent`. Tinggi bar dihitung dari **urutan nilai** (1 = terkecil), yaitu berapa elemen lain yang lebih kecil, bukan dari nilai mentah, sehingga angka dan teks sama-sama bisa digambar. Warna: hijau = terurut, merah = dibandingkan dan ditukar, kuning = dibandingkan saja, biru = normal.
+**Menggambar** dilakukan `BarPanel` (extends `JPanel`, file sendiri) yang meng-override `paintComponent`. Tinggi bar dihitung dari **urutan nilai** (1 = terkecil), yaitu berapa elemen lain yang lebih kecil, bukan dari nilai mentah, sehingga angka dan teks sama-sama bisa digambar. Warna: hijau = terurut, merah = dibandingkan dan ditukar, kuning = dibandingkan saja, biru = normal.
 
 ### `SearchingPanel.java`
 
 Strukturnya mirip `SortingPanel` (dropdown Linear/Binary, kolom Data, kolom Cari, Mulai/Next/Auto, jeda tetap 1000 ms).
 
 - `start()` memeriksa data (`cekInput`) dan target (satu nilai, tanpa koma atau spasi). Untuk Binary Search, data **diurutkan dulu** dengan `Helper.urutkan()` dan pengguna diberi tahu di teks info.
-- `Canvas` menggambar kotak-kotak data dengan nomor indeks di atas dan penanda **L** (low), **M** (mid), **H** (high) di bawah. Kotak di luar rentang pencarian menjadi abu-abu, kotak `mid` kuning, dan hijau jika ditemukan.
+- `SearchCanvas` (file sendiri) menggambar kotak-kotak data dengan nomor indeks di atas dan penanda **L** (low), **M** (mid), **H** (high) di bawah. Kotak di luar rentang pencarian menjadi abu-abu, kotak `mid` kuning, dan hijau jika ditemukan.
 
 ### `StackQueuePanel.java`
 
@@ -260,10 +292,11 @@ Berbeda dari modul lain: tidak ada `generate()`. Pengguna menekan tombol dan str
 - **Queue melingkar**: `isi[]`, `depan` (indeks elemen terdepan), dan `jumlah`. **Enqueue**: simpan di `isi[(depan + jumlah) % KAPASITAS]`, `jumlah++`. **Dequeue**: ambil `isi[depan]`, `depan = (depan + 1) % KAPASITAS`, `jumlah--`. Yang pertama masuk keluar duluan (**FIFO**). Operator `%` membuat indeks "berputar" ke 0 setelah mencapai ujung array, sehingga ruang yang sudah kosong dipakai lagi.
 - Penuh dan kosong ditangani dengan pesan **overflow** (`top == KAPASITAS` atau `jumlah == KAPASITAS`) dan **underflow** (`top == 0` atau `jumlah == 0`).
 - Dropdown mengganti nama tombol (Push/Pop atau Enqueue/Dequeue) dan mengosongkan data.
+- Gambar dibuat oleh `StackQueueCanvas` (file sendiri). Panel mengirim isi terbaru lewat `gambarUlang()` yang memanggil `canvas.setData(isi, top, depan, jumlah, modeStack())`.
 
 ### `BarPanel.java` dan `BandingkanPanel.java`
 
-- `BarPanel` menggambar bar dari **satu** `Step` (`setStep(s)`, `null` untuk mengosongkan). Isinya sama dengan `Canvas` di `SortingPanel`, tetapi dibuat class sendiri agar bisa dipakai dua kali berdampingan.
+- `BarPanel` menggambar bar dari **satu** `Step` (`setStep(s)`, `null` untuk mengosongkan). Dipakai oleh tab Sorting (satu buah) dan tab Bandingkan (dua berdampingan).
 - `BandingkanPanel` punya dua dropdown (kiri dan kanan), satu kolom data, dan dua `BarPanel` dalam `GridLayout(1, 2)`.
 - `start()` memanggil `generate()` dua kali pada **data yang sama** (lewat method `jalankan(pilihan, data)`).
 - `next()` memajukan kedua sisi **serentak**; sisi yang lebih singkat berhenti di langkah akhirnya dan menunggu yang lain.
@@ -316,13 +349,13 @@ Prinsip utamanya: **jawaban benar diambil dari hasil algoritma itu sendiri**, bu
 - **Method**: fungsi milik class, misal `generate()`, `start()`.
 - **Constructor**: method khusus saat `new`, untuk mengisi nilai awal.
 - **Array**: kumpulan data berukuran tetap, diakses lewat indeks mulai 0.
-- **Lambda (`e -> start()`)**: cara singkat menulis fungsi kecil tanpa class terpisah.
-- **Callback (`Runnable`)**: fungsi yang dititipkan ke komponen untuk dipanggil belakangan.
-- **Inner class (`Canvas`)**: class di dalam class lain karena hanya dipakai di situ.
+- **`implements ActionListener`**: class berjanji punya method `actionPerformed` untuk menangani klik. Komponen didaftarkan dengan `addActionListener(this)`; `this` = objek itu sendiri.
+- **`e.getSource()`**: memberi tahu komponen mana yang memicu kejadian, dibandingkan dengan `==`.
+- **`extends`**: class mewarisi isi class lain (misal `SortingPanel extends JPanel`).
 - **`Timer`**: jam internal Swing yang memanggil method secara berkala.
 - **`System.arraycopy`**: menyalin isi array ke array lain dengan cepat.
 - **`clone()`**: membuat salinan array.
 - **Overflow / Underflow**: mencoba menambah ke struktur yang penuh / mengambil dari struktur yang kosong.
 - **LIFO / FIFO**: yang terakhir masuk keluar duluan (Stack) / yang pertama masuk keluar duluan (Queue).
 
-> Catatan: lambda dan inner class dipakai di semua panel GUI. Aturan dosen soal itu belum dikonfirmasi.
+> Catatan: kode sengaja tidak memakai lambda, inner class, ternary (`? :`), maupun `try/catch` agar sesuai materi dasar. Satu hal yang belum dikonfirmasi ke dosen: tipe generik pada dropdown (`JComboBox<String>`).

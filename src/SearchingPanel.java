@@ -1,8 +1,9 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
 
 // Panel modul Searching: Linear dan Binary Search
-public class SearchingPanel extends JPanel {
+public class SearchingPanel extends JPanel implements ActionListener {
     private JComboBox<String> algoBox = new JComboBox<>(new String[]{"Linear Search", "Binary Search"});
     private JTextField inputField = new JTextField("7,2,9,4,1,6", 16);
     private JTextField targetField = new JTextField("4", 6);
@@ -11,7 +12,7 @@ public class SearchingPanel extends JPanel {
     private JButton startBtn = new JButton("Mulai");
     private JButton nextBtn = new JButton("Next Step");
     private JButton autoBtn = new JButton("Auto Play");
-    private Canvas canvas = new Canvas();
+    private SearchCanvas canvas = new SearchCanvas();
 
     private static final int JEDA = 1000;
     private SearchStep[] steps = new SearchStep[0];
@@ -40,15 +41,26 @@ public class SearchingPanel extends JPanel {
         add(bottom, BorderLayout.SOUTH);
 
         nextBtn.setEnabled(false);
-        timer = new Timer(JEDA, e -> next());
+        timer = new Timer(JEDA, this);
 
-        startBtn.addActionListener(e -> start());
-        nextBtn.addActionListener(e -> next());
-        autoBtn.addActionListener(e -> toggleAuto());
-        algoBox.addActionListener(e -> {
+        startBtn.addActionListener(this);
+        nextBtn.addActionListener(this);
+        autoBtn.addActionListener(this);
+        algoBox.addActionListener(this);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        Object sumber = e.getSource();
+        if (sumber == startBtn) {
+            start();
+        } else if (sumber == nextBtn || sumber == timer) {
+            next();
+        } else if (sumber == autoBtn) {
+            toggleAuto();
+        } else if (sumber == algoBox) {
             reset();
             infoLabel.setText("Algoritma dipilih. Klik Mulai untuk menjalankan.");
-        });
+        }
     }
 
     private void start() {
@@ -90,7 +102,7 @@ public class SearchingPanel extends JPanel {
         current = 0;
         nextBtn.setEnabled(false);
         counterLabel.setText("Langkah: 0");
-        canvas.repaint();
+        canvas.setStep(null);
     }
 
     private void next() {
@@ -128,37 +140,6 @@ public class SearchingPanel extends JPanel {
         infoLabel.setText(steps[current].text);
         // langkah 0 = data awal, sisanya = pengecekan
         counterLabel.setText("Langkah: " + current + " / " + (steps.length - 1));
-        canvas.repaint();
-    }
-
-    // Menggambar kotak-kotak data, dengan penanda L (low), M (mid), H (high)
-    private class Canvas extends JPanel {
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            g.setFont(new Font("SansSerif", Font.BOLD, 20)); // teks di gambar
-            if (steps.length == 0) return;
-            SearchStep s = steps[current];
-            int n = s.data.length;
-            int w = getWidth() / n;
-            int y = getHeight() / 2 - 25;
-            for (int i = 0; i < n; i++) {
-                boolean dalamRentang = (s.low < 0) || (i >= s.low && i <= s.high);
-                if (i == s.mid && s.found) g.setColor(new Color(120, 200, 120));
-                else if (i == s.mid) g.setColor(new Color(240, 200, 60));
-                else if (dalamRentang) g.setColor(new Color(100, 150, 220));
-                else g.setColor(new Color(200, 200, 200)); // sudah dibuang dari pencarian
-                g.fillRect(i * w + 4, y, w - 8, 50);
-                g.setColor(Color.BLACK);
-                g.drawString(s.data[i], i * w + w / 2 - 6, y + 30);
-                g.drawString("" + i, i * w + w / 2 - 3, y - 6);
-
-                // penanda di bawah kotak
-                String tanda = "";
-                if (i == s.low) tanda = tanda + "L";
-                if (i == s.mid) tanda = tanda + "M";
-                if (i == s.high) tanda = tanda + "H";
-                g.drawString(tanda, i * w + w / 2 - 6, y + 70);
-            }
-        }
+        canvas.setStep(steps[current]);
     }
 }
