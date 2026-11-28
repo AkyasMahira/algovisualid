@@ -27,6 +27,7 @@ public class Main extends JFrame implements ActionListener {
         JPanel barAtas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         barAtas.add(menuBtn);
         appPanel.add(barAtas, BorderLayout.NORTH);
+        Tema.tombol(menuBtn, Tema.ABU_TUA);
         menuBtn.addActionListener(this);
 
         // MenuPanel diberi kartu dan wadah supaya bisa pindah layar sendiri saat Mulai diklik
@@ -57,6 +58,7 @@ public class Main extends JFrame implements ActionListener {
 
     public static void main(String[] args) {
         perbesarFont(UKURAN_FONT); // harus sebelum komponen dibuat
+        Tema.pasang();
         new Main();
     }
 }

@@ -21,12 +21,12 @@ public class SearchCanvas extends JPanel {
         int y = getHeight() / 2 - 25;
         for (int i = 0; i < n; i++) {
             boolean dalamRentang = (s.low < 0) || (i >= s.low && i <= s.high);
-            if (i == s.mid && s.found) g.setColor(new Color(120, 200, 120));
-            else if (i == s.mid) g.setColor(new Color(240, 200, 60));
-            else if (dalamRentang) g.setColor(new Color(100, 150, 220));
-            else g.setColor(new Color(200, 200, 200)); // sudah dibuang dari pencarian
+            if (i == s.mid && s.found) g.setColor(Tema.HIJAU);
+            else if (i == s.mid) g.setColor(Tema.KUNING);
+            else if (dalamRentang) g.setColor(Tema.BIRU);
+            else g.setColor(Tema.ABU); // sudah dibuang dari pencarian
             g.fillRect(i * w + 4, y, w - 8, 50);
-            g.setColor(Color.BLACK);
+            g.setColor(Tema.TEKS);
             g.drawString(s.data[i], i * w + w / 2 - 6, y + 30);
             g.drawString("" + i, i * w + w / 2 - 3, y - 6);
 

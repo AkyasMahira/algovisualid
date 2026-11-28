@@ -40,6 +40,10 @@ public class SearchingPanel extends JPanel implements ActionListener {
         bottom.add(counterLabel);
         add(bottom, BorderLayout.SOUTH);
 
+        Tema.tombol(startBtn, Tema.HIJAU);
+        Tema.tombol(nextBtn, Tema.BIRU);
+        Tema.tombol(autoBtn, Tema.ORANYE);
+
         nextBtn.setEnabled(false);
         timer = new Timer(JEDA, this);
 

@@ -26,10 +26,10 @@ public class StackQueueCanvas extends JPanel {
         int w = getWidth() / kapasitas;
         int y = getHeight() / 2 - 25;
         for (int i = 0; i < kapasitas; i++) {
-            if (isi[i] != null) g.setColor(new Color(100, 150, 220));
-            else g.setColor(new Color(225, 225, 225));
+            if (isi[i] != null) g.setColor(Tema.BIRU);
+            else g.setColor(Tema.ABU);
             g.fillRect(i * w + 4, y, w - 8, 50);
-            g.setColor(Color.BLACK);
+            g.setColor(Tema.TEKS);
             g.drawRect(i * w + 4, y, w - 8, 50);
             if (isi[i] != null) g.drawString(isi[i], i * w + w / 2 - 6, y + 30);
             g.drawString("" + i, i * w + w / 2 - 3, y - 6);

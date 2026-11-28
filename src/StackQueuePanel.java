@@ -37,6 +37,10 @@ public class StackQueuePanel extends JPanel implements ActionListener {
         add(canvas, BorderLayout.CENTER);
         add(infoLabel, BorderLayout.SOUTH);
 
+        Tema.tombol(tambahBtn, Tema.HIJAU);
+        Tema.tombol(hapusBtn, Tema.MERAH);
+        Tema.tombol(resetBtn, Tema.ABU_TUA);
+
         tambahBtn.addActionListener(this);
         hapusBtn.addActionListener(this);
         resetBtn.addActionListener(this);

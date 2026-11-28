@@ -47,6 +47,10 @@ public class BandingkanPanel extends JPanel implements ActionListener {
         add(tengah, BorderLayout.CENTER);
         add(infoLabel, BorderLayout.SOUTH);
 
+        Tema.tombol(startBtn, Tema.HIJAU);
+        Tema.tombol(nextBtn, Tema.BIRU);
+        Tema.tombol(autoBtn, Tema.ORANYE);
+
         nextBtn.setEnabled(false);
         timer = new Timer(JEDA, this);
         startBtn.addActionListener(this);

@@ -54,6 +54,10 @@ public class SortingPanel extends JPanel implements ActionListener {
         south.add(teoriScroll, BorderLayout.CENTER);
         add(south, BorderLayout.SOUTH);
 
+        Tema.tombol(startBtn, Tema.HIJAU);
+        Tema.tombol(nextBtn, Tema.BIRU);
+        Tema.tombol(autoBtn, Tema.ORANYE);
+
         nextBtn.setEnabled(false);
 
         // pilih "Normal" dulu, baru buat timer dan pasang listener

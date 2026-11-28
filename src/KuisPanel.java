@@ -32,6 +32,7 @@ public class KuisPanel extends JPanel implements ActionListener {
         JPanel tombol = new JPanel(new GridLayout(3, 1, 5, 5));
         for (int i = 0; i < pilihBtn.length; i++) {
             pilihBtn[i] = new JButton("-");
+            Tema.tombol(pilihBtn[i], Tema.BIRU);
             pilihBtn[i].addActionListener(this);
             tombol.add(pilihBtn[i]);
         }
@@ -42,6 +43,7 @@ public class KuisPanel extends JPanel implements ActionListener {
         tengah.add(new JScrollPane(hasilArea));
         add(tengah, BorderLayout.CENTER);
 
+        Tema.tombol(lanjutBtn, Tema.HIJAU);
         lanjutBtn.addActionListener(this);
         add(lanjutBtn, BorderLayout.SOUTH);
 
