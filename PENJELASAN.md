@@ -1,450 +1,328 @@
-# Penjelasan Kode - AlgoVisual ID (Prototype)
+# Penjelasan Kode - AlgoVisual ID
 
-Dokumen ini menjelaskan isi project ini dari dasar. Tujuannya supaya kamu bisa menjelaskan kodenya sendiri saat ditanya dosen.
+Dokumen ini menjelaskan isi project dari dasar. Tujuannya supaya kamu bisa menjelaskan kodenya sendiri saat ditanya dosen. Sumber kebenaran tetap kode di `src/`; kalau ada beda, ikuti kodenya.
 
 ## Gambaran Besar
 
-Project ini adalah aplikasi **desktop** (bukan web) yang dibuat dengan Java dan library GUI bawaan Java bernama **Swing**. Aplikasi memvisualisasikan algoritma **Sorting** langkah-per-langkah: kamu masukkan deretan angka **atau teks**, lalu aplikasi menunjukkan bagaimana data itu diurutkan, satu perbandingan/penukaran pada satu waktu.
+Aplikasi **desktop** (bukan web) berbasis Java dan **Swing** yang memvisualisasikan algoritma langkah demi langkah dengan penjelasan Bahasa Indonesia. Ada lima tab:
 
-Ada 3 algoritma yang bisa dipilih lewat dropdown: **Bubble Sort**, **Selection Sort**, dan **Insertion Sort**.
+| Tab | Isi |
+|---|---|
+| **Sorting** | Bubble, Selection, Insertion Sort (input angka **atau teks**) |
+| **Searching** | Linear Search dan Binary Search |
+| **Stack/Queue** | push/pop dan enqueue/dequeue, dibuat manual dari array |
+| **Bandingkan** | dua algoritma sorting berdampingan pada data yang sama |
+| **Kuis** | 5 soal "tebak langkah berikutnya", +10 poin per jawaban benar |
 
-Alur kerjanya:
+Alur umum: buka aplikasi → menu pembuka → **Mulai** → pilih tab → isi data → **Mulai** (animasi otomatis) → **Next Step** untuk maju manual, **Auto Play/Pause** untuk menjalankan atau menghentikan animasi.
 
-1. Saat aplikasi dibuka, muncul **menu pembuka** (judul + tombol Mulai dan Keluar).
-2. Klik **Mulai** → masuk ke layar utama (tab Sorting).
-3. Pilih algoritma di dropdown, isi data (misal `5,3,8,1,9,2` atau `b,a,d,c`), pilih kecepatan.
-4. Klik **Mulai** → program langsung menjalankan algoritma dari awal sampai selesai di belakang layar, tetapi setiap "langkah" (setiap perbandingan dan penukaran) disimpan sebagai objek `Step` ke dalam array. Lalu animasi langsung diputar otomatis.
-5. **Next Step** untuk maju satu langkah manual, **Auto Play/Pause** untuk menjalankan/menghentikan animasi otomatis.
-6. Di bawah ada **panel teori** yang menjelaskan cara kerja algoritma yang sedang dipilih, serta label penjelasan langkah saat ini.
+### Prinsip utama: "merekam lalu memutar ulang video"
 
-File `.java` dan tanggung jawabnya:
+Algoritma **tidak** dijalankan sambil menggambar. Algoritma dijalankan **sekali** di belakang layar oleh method `generate()`, dan setiap langkahnya dicatat ke dalam array. Tampilan (GUI) hanya **memutar ulang** array itu langkah demi langkah. Hasilnya, logika algoritma terpisah dari tampilan, sehingga masing-masing mudah dibaca dan diubah.
+
+### Aturan project
+
+- **Tanpa** `ArrayList`, `List`, `Stack`, `Queue`, `HashMap`, atau collection lain. Semua memakai **array biasa** (`String[]`, `Step[]`, `SearchStep[]`). Stack dan Queue juga dibuat manual dari array.
+- Hanya konsep dasar: variable, string function, conditional, looping, array, method. Tanpa library eksternal (hanya JDK).
+- Semua class ada di *default package* (tanpa `package`).
+
+### Daftar file
 
 | File | Peran |
 |---|---|
-| `Main.java` | Titik masuk aplikasi: jendela + perpindahan layar menu ↔ aplikasi |
-| `MenuPanel.java` | Layar menu pembuka (judul, tombol Mulai/Keluar) |
-| `SortingPanel.java` | Tampilan modul Sorting: input, kontrol, gambar bar, panel teori |
-| `BubbleSort.java` | Logika algoritma Bubble Sort, mencatat setiap langkah |
-| `SelectionSort.java` | Logika algoritma Selection Sort, mencatat setiap langkah |
-| `InsertionSort.java` | Logika algoritma Insertion Sort, mencatat setiap langkah |
-| `Step.java` | "Struct" sederhana yang menyimpan data satu langkah |
-| `Helper.java` | Fungsi bantu: validasi input, perbandingan, dan penyusunan teks |
-
-Ini mengikuti pola **"separation of concerns"**: logika algoritma (`BubbleSort`/`SelectionSort`/`InsertionSort`) dipisah dari tampilan (`SortingPanel`), supaya masing-masing mudah dibaca dan diubah tanpa saling mengganggu.
-
-**Penting:** project ini **sengaja tidak memakai** `ArrayList`/collection framework lain. Semua kumpulan data memakai **array biasa** (`String[]`, `Step[]`).
+| `Main.java` | Titik masuk: jendela, perpindahan menu ↔ aplikasi, ukuran font |
+| `MenuPanel.java` | Layar menu pembuka |
+| `Step.java` | Data satu langkah **sorting** |
+| `SearchStep.java` | Data satu langkah **searching** |
+| `BubbleSort.java`, `SelectionSort.java`, `InsertionSort.java` | Algoritma sorting, mencatat langkah ke `Step[]` |
+| `LinearSearch.java`, `BinarySearch.java` | Algoritma searching, mencatat langkah ke `SearchStep[]` |
+| `Helper.java` | Validasi input, perbandingan, teks penjelasan, statistik |
+| `SortingPanel.java` | GUI tab Sorting |
+| `SearchingPanel.java` | GUI tab Searching |
+| `StackQueuePanel.java` | GUI **dan** logika tab Stack/Queue |
+| `BarPanel.java` | Menggambar bar untuk satu `Step` (dipakai tab Bandingkan) |
+| `BandingkanPanel.java` | GUI tab Bandingkan |
+| `Soal.java` | Data satu soal kuis |
+| `Kuis.java` | Pembuat soal kuis |
+| `KuisPanel.java` | GUI tab Kuis |
 
 ---
 
-## 1. `Main.java` - Titik Masuk Aplikasi
+## 1. `Main.java` - Titik Masuk
 
-`Main` memakai **`CardLayout`** untuk berpindah antara dua "kartu"/layar: `"menu"` dan `"app"`.
+`Main` memakai **`CardLayout`** untuk berpindah antara dua layar: `"menu"` dan `"app"`.
 
 ```java
-CardLayout kartu = new CardLayout();
-JPanel wadah = new JPanel(kartu);
-
-JPanel appPanel = new JPanel(new BorderLayout());
+perbesarFont(UKURAN_FONT);
+...
 JTabbedPane tabs = new JTabbedPane();
 tabs.addTab("Sorting", new SortingPanel());
-// TODO: tab Searching, Stack/Queue, Kuis
-appPanel.add(tabs, BorderLayout.CENTER);
-
-JButton menuBtn = new JButton("Menu");
-JPanel barAtas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-barAtas.add(menuBtn);
-appPanel.add(barAtas, BorderLayout.NORTH);
-
+tabs.addTab("Searching", new SearchingPanel());
+tabs.addTab("Stack/Queue", new StackQueuePanel());
+tabs.addTab("Bandingkan", new BandingkanPanel());
+tabs.addTab("Kuis", new KuisPanel());
+...
 MenuPanel menuPanel = new MenuPanel(() -> kartu.show(wadah, "app"));
 menuBtn.addActionListener(e -> kartu.show(wadah, "menu"));
-
-wadah.add(menuPanel, "menu");
-wadah.add(appPanel, "app");
-kartu.show(wadah, "menu");
 ```
 
-- `JFrame` = jendela aplikasi.
-- `CardLayout` = pengatur layout yang menumpuk beberapa panel seperti tumpukan kartu; hanya satu yang terlihat, bisa diganti dengan `show(wadah, "nama")`.
-- `JTabbedPane` = komponen tab (seperti tab di browser). Saat ini baru 1 tab: "Sorting". Komentar `// TODO` menandai rencana tab lain.
-- `MenuPanel menuPanel = new MenuPanel(callback)`: callback dijalankan saat tombol **Mulai** di menu diklik → pindah ke layar `"app"`.
-- Tombol **Menu** di atas aplikasi untuk kembali ke layar pembuka.
-- `SwingUtilities.invokeLater(...)` = pola standar Swing: semua kode GUI dijalankan di "Event Dispatch Thread" (thread khusus GUI). Aturan baku, cukup diikuti.
-- `setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)` = saat jendela ditutup, program berhenti.
-
----
+- `JFrame` = jendela aplikasi (ukuran 1200 x 700).
+- `CardLayout` = menumpuk beberapa panel seperti kartu; hanya satu yang terlihat, diganti dengan `show(wadah, "nama")`.
+- `JTabbedPane` = komponen tab, satu tab per modul.
+- `SwingUtilities.invokeLater(...)` = pola baku Swing agar kode GUI jalan di thread khusus GUI.
+- `setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)` = menutup jendela menghentikan program.
+- `perbesarFont(ukuran)` = mengganti semua font bawaan Swing (tombol, label, input, dropdown) ke ukuran yang sama dengan looping isi `UIManager`. Ukurannya diatur satu konstanta, `UKURAN_FONT = 18`. Dipanggil **sebelum** komponen dibuat supaya semuanya ikut membesar.
 
 ## 2. `MenuPanel.java` - Layar Menu
 
-```java
-MenuPanel(Runnable onStart) {
-    setLayout(new GridBagLayout());
-    JPanel isi = new JPanel();
-    isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
-    ...
-    isi.add(judul);
-    isi.add(Box.createVerticalStrut(8)); // jarak vertikal 8px
-    isi.add(sub);
-    isi.add(Box.createVerticalStrut(24));
-    isi.add(startBtn);
-    isi.add(Box.createVerticalStrut(8));
-    isi.add(exitBtn);
-    add(isi);
+Menyusun judul, subjudul, tombol **Mulai**, dan tombol **Keluar** dari atas ke bawah (`BoxLayout.Y_AXIS`), dan ditaruh di tengah dengan `GridBagLayout`.
 
-    startBtn.addActionListener(e -> onStart.run());
-    exitBtn.addActionListener(e -> System.exit(0));
-}
+```java
+MenuPanel(Runnable onStart) { ... startBtn.addActionListener(e -> onStart.run()); }
 ```
 
-- `GridBagLayout` dipakai di panel luar supaya isi menu berada **di tengah** layar.
-- `BoxLayout.Y_AXIS` = menyusun komponen dari atas ke bawah.
-- `Runnable onStart` = "fungsi yang diserahkan oleh `Main`". Saat tombol Mulai diklik, `onStart.run()` dipanggil → `Main` berpindah ke layar aplikasi. Ini contoh sederhana **callback**.
-- `System.exit(0)` = `0` artinya keluar normal (tanpa error).
+`Runnable onStart` adalah **callback**: fungsi yang "dititipkan" oleh `Main`. Saat Mulai diklik, `onStart.run()` dipanggil dan `Main` pindah ke layar aplikasi. `System.exit(0)` pada tombol Keluar artinya keluar normal.
 
 ---
 
-## 3. `Step.java` - Satu "Potret" Keadaan Array
+## 3. `Step.java` - Satu "Foto" Sorting
 
 ```java
 public class Step {
     String[] data;   // salinan array (angka atau teks) pada langkah ini
     int a, b;        // indeks yang sedang dibandingkan (-1 jika tidak ada)
-    boolean swapped; // apakah ditukar
-    int sortedFrom;  // indeks mulai bagian terurut di kanan (Bubble Sort)
-    int sortedTo;    // indeks akhir bagian terurut di kiri (Selection/Insertion Sort)
+    boolean swapped; // apakah ditukar/digeser
+    int sortedFrom;  // awal bagian terurut di KANAN (Bubble Sort)
+    int sortedTo;    // akhir bagian terurut di KIRI (Selection/Insertion Sort)
     String text;     // penjelasan Bahasa Indonesia
-
-    Step(String[] data, int a, int b, boolean swapped, int sortedFrom, int sortedTo, String text) {
-        this.data = data.clone();
-        this.a = a;
-        this.b = b;
-        this.swapped = swapped;
-        this.sortedFrom = sortedFrom;
-        this.sortedTo = sortedTo;
-        this.text = text;
-    }
 }
 ```
 
-`Step` adalah class sederhana berisi "data" saja, tanpa logika rumit. Anggap ini **foto/snapshot** array pada satu titik waktu.
+- `data` bertipe `String[]` (bukan `int[]`) agar bisa menampung angka **maupun** teks.
+- Constructor memakai `data.clone()`: **penting**, karena membuat *salinan baru*. Tanpa clone, semua `Step` menunjuk array yang sama, sehingga saat array diubah, semua langkah lama ikut berubah.
+- `sortedFrom` untuk Bubble (elemen terbesar menumpuk di kanan), `sortedTo` untuk Selection/Insertion (area terurut tumbuh dari kiri; `-1` berarti belum ada).
 
-- `data`: isi array pada saat itu. Tipe `String[]` (bukan `int[]`) supaya bisa menampung **angka maupun teks**.
-- `a`, `b`: indeks dua elemen yang sedang dibandingkan (untuk mewarnai bar).
-- `swapped`: apakah di langkah ini terjadi penukaran/geseran.
-- `sortedFrom`: indeks mulai bagian yang sudah terurut **di kanan** (dipakai Bubble Sort, karena Bubble menaruh elemen terbesar di kanan).
-- `sortedTo`: indeks akhir bagian yang sudah terurut **di kiri** (dipakai Selection/Insertion Sort, karena keduanya membangun area terurut dari kiri). Nilainya `-1` kalau bagian kiri belum ada yang terurut.
-- `text`: kalimat penjelasan Bahasa Indonesia untuk langkah ini.
+## 4. `SearchStep.java` - Satu "Foto" Searching
 
-Constructor memanggil `data.clone()` — **penting**: membuat *salinan baru* array, bukan menyimpan referensi. Kalau tidak di-clone, semua objek `Step` akan menunjuk array yang sama, dan saat array diubah, semua `Step` lama ikut berubah. Dengan clone, setiap `Step` "membeku" sebagai potret di waktunya sendiri.
+Dibuat **terpisah** dari `Step` supaya `Step` milik Sorting tidak diubah.
+
+```java
+String[] data;       // salinan array
+int low, mid, high;  // batas pencarian dan indeks yang dicek (-1 jika tidak dipakai)
+boolean found;       // true jika target ditemukan di indeks mid
+String text;         // penjelasan
+```
+
+Linear Search hanya memakai `mid` (posisi yang sedang dicek) dan mengisi `low`/`high` dengan `-1`.
 
 ---
 
-## 4. `Helper.java` - Fungsi Bantu
+## 5. `Helper.java` - Fungsi Bantu
 
 ### Validasi dan parsing input
 
-```java
-static String cekInput(String input) { ... }   // mengembalikan pesan error, atau null jika valid
-static String[] parseInput(String input) { ... } // "5, 3,b" -> {"5","3","b"}
-```
+- `cekInput(input)` mengembalikan **pesan error spesifik**, atau `null` jika valid. Yang diperiksa: input kosong, karakter aneh (hanya huruf, angka, minus, spasi, koma), pemisah wajib koma, 2 sampai 15 data (`MAKS_DATA`), tidak ada data kosong (koma ganda/ujung), dan tiap data maksimal 8 karakter (`MAKS_PANJANG`).
+- `parseInput(input)` memecah dengan `split(",", -1)` lalu `trim()` tiap potongan, misal `"5, 3,b"` menjadi `{"5","3","b"}`.
 
-- `cekInput` memeriksa: input kosong, karakter aneh (hanya huruf/angka/minus/spasi/koma boleh), pemisah **wajib koma**, minimal 2 dan maksimal `MAKS_DATA` (15) data, tidak boleh ada data kosong (koma ganda/koma di ujung), dan tiap data maksimal `MAKS_PANJANG` (8) karakter. Kalau ada masalah, mengembalikan **pesan error spesifik**; kalau valid, mengembalikan `null`.
-- `parseInput` memecah teks dengan `split(",")` lalu `trim()` tiap potongan. Mengembalikan `String[]` (sesuai tipe baru).
-
-### Perbandingan angka/teks
+### Perbandingan angka dan teks
 
 ```java
-static boolean isAngka(String s) { ... } // coba Integer.parseInt, true jika berhasil
-
-static int bandingkan(String x, String y) {
-    boolean xAngka = isAngka(x);
-    boolean yAngka = isAngka(y);
-    if (xAngka && yAngka) return Integer.parseInt(x) - Integer.parseInt(y);
-    if (xAngka) return -1;
-    if (yAngka) return 1;
-    return x.compareToIgnoreCase(y);
-}
+static int bandingkan(String x, String y)  // <0 jika x sebelum y, 0 sama, >0 x setelah y
 ```
 
-Aturan `bandingkan` (mengembalikan `<0`, `0`, `>0`):
-- Keduanya angka → dibandingkan **sebagai angka** (`"10"` > `"9"`).
+- Dua angka: dibandingkan **sebagai angka** (`10` lebih besar dari `9`). `isAngka` mengeceknya dengan `Integer.parseInt` di dalam `try/catch`.
 - Angka selalu **sebelum** teks.
-- Keduanya teks → dibandingkan berdasarkan **abjad**, tanpa peduli huruf besar/kecil (`compareToIgnoreCase`).
+- Dua teks: berdasarkan abjad tanpa peduli huruf besar/kecil (`compareToIgnoreCase`).
 
-Semua algoritma sorting memakai `Helper.bandingkan()` supaya angka dan teks sama-sama didukung.
+Semua algoritma memakai `bandingkan()` supaya angka dan teks sama-sama didukung.
 
-### Penyusun teks penjelasan
+### `urutkan(String[] data)`
 
-Method-method ini **hanya menyusun kalimat**, tidak melakukan logika sorting:
+Selection Sort sederhana yang mengurutkan array **di tempat** memakai `bandingkan()`. Dipakai untuk menyiapkan data Binary Search dan kuis.
 
-- `explainCompare(x, y)` — untuk Bubble Sort.
-- `explainSelection(minVal, curVal, gantiMin)` — perbandingan minimum Selection Sort.
-- `explainSelectionSwap(x, y, i, min)` — penukaran minimum ke posisi `i`.
-- `explainInsertionShift(nilai, dari, ke)` — pergeseran elemen ke kanan (Insertion Sort).
-- `explainInsertionPlace(key, posisi)` — menaruh kunci di posisi tepat.
-- `penjelasanAlgoritma(pilihan)` — teks **teori** algoritma (cara kerja, kelebihan, kekurangan) sesuai dropdown: 0=Bubble, 1=Selection, 2=Insertion. Dipakai untuk panel teori di `SortingPanel`.
+### Statistik (tab Bandingkan)
+
+- `hitungPenukaran(steps)` menghitung langkah yang `swapped == true`.
+- `hitungPerbandingan(steps, algo)` menghitung perbandingan dari rekaman langkah (`algo`: 0=Bubble, 1=Selection, 2=Insertion). Bubble: tiap langkah dengan `a >= 0`. Selection: langkah perbandingan yang bukan penukaran. Insertion dihitung ulang karena rekamannya hanya mencatat geseran dan penyisipan: tiap geseran = 1 perbandingan, ditambah 1 perbandingan terakhir yang gagal, **kecuali** kunci sampai ke posisi 0 (tidak ada lagi elemen kiri).
+
+### Penyusun teks
+
+`explainCompare`, `explainSelection`, `explainSelectionSwap`, `explainInsertionShift`, dan `explainInsertionPlace` **hanya menyusun kalimat** penjelasan memakai penggabungan string. `penjelasanAlgoritma(pilihan)` mengembalikan teks teori (cara kerja, kelebihan, kekurangan) untuk panel teori: 0=Bubble, 1=Selection, 2=Insertion.
 
 ---
 
-## 5. `BubbleSort.java` - Algoritma Inti (contoh pola)
+## 6. Algoritma Sorting
 
-Bubble Sort membandingkan dua elemen bersebelahan berulang kali, dan menukar kalau urutannya salah (kiri lebih besar dari kanan), sampai seluruh array terurut.
+### `BubbleSort.java` (contoh pola)
 
 ```java
 static Step[] generate(String[] input) {
     String[] data = input.clone();
     int n = data.length;
-    // jumlah langkah = 1 (awal) + n(n-1)/2 (perbandingan) + 1 (selesai)
-    Step[] steps = new Step[n * (n - 1) / 2 + 2];
+    Step[] steps = new Step[n * (n - 1) / 2 + 2]; // awal + perbandingan + selesai
     int count = 0;
-    steps[count++] = new Step(data, -1, -1, false, n, -1, "Data awal. Tekan Next Step untuk memulai.");
-
+    steps[count++] = new Step(data, -1, -1, false, n, -1, "Data awal...");
     for (int i = 0; i < n - 1; i++) {
         for (int j = 0; j < n - 1 - i; j++) {
             boolean swap = Helper.bandingkan(data[j], data[j + 1]) > 0;
-            String text = Helper.explainCompare(data[j], data[j + 1]);
-            if (swap) {
-                String temp = data[j];
-                data[j] = data[j + 1];
-                data[j + 1] = temp;
-            }
-            steps[count++] = new Step(data, j, j + 1, swap, n - i, -1, text);
+            ... // tukar jika perlu, lalu catat satu Step
         }
     }
-    steps[count++] = new Step(data, -1, -1, false, 0, -1, "Selesai! Semua data sudah terurut.");
+    steps[count++] = new Step(data, -1, -1, false, 0, -1, "Selesai!...");
     return steps;
 }
 ```
 
-### Logika Bubble Sort
+- Loop luar berjalan `n - 1` kali; tiap putaran satu elemen terbesar "mengapung" ke kanan.
+- Loop dalam membandingkan `data[j]` dengan `data[j+1]` dan menukar jika kiri lebih besar. `n - 1 - i` menghindari memeriksa ulang bagian kanan yang sudah terurut.
+- `input.clone()` menjaga array asli tidak berubah.
 
-- **Loop luar** (`for i`) berjalan `n - 1` kali. Tiap putaran, satu elemen terbesar yang belum terurut "mengapung" ke kanan.
-- **Loop dalam** (`for j`) membandingkan `data[j]` dengan `data[j+1]`; kalau salah urut, ditukar pakai `temp`.
-- `n - 1 - i` = optimisasi: elemen kanan yang sudah pasti terurut tidak diperiksa ulang.
-- `sortedFrom = n - i` menandai bagian kanan yang sudah terurut (diwarnai hijau).
+### Ukuran array langkah
 
-### Ukuran array langkah (pola yang HARUS diikuti)
+Karena tidak boleh `ArrayList`, ukuran `Step[]` **dihitung dulu** lalu dialokasikan **sekali**, diisi dengan `steps[count++] = ...`.
 
-Karena tidak boleh pakai `ArrayList`, ukuran `Step[]` **dihitung dulu** lalu dialokasikan **sekali**:
-
-- Bubble Sort: jumlah langkah **pasti** = `n*(n-1)/2 + 2` (1 awal + semua perbandingan + 1 selesai). Jadi cukup alokasi sebesar itu.
-- Variabel `count` melacak berapa langkah yang sudah terisi; `steps[count++] = ...` mengisi lalu menambah.
-
-**Penting:** kalau menambah algoritma baru, **hitung ulang rumusnya**. Kalau alokasi kurang, akan muncul `ArrayIndexOutOfBoundsException`.
-
----
-
-## 6. `SelectionSort.java` & `InsertionSort.java`
-
-Keduanya memakai pola `generate(String[] input)` yang sama dengan Bubble Sort, tetapi **jumlah langkah bergantung data**. Karena itu ukuran array dibuat **maksimum**, lalu **dipotong** ke `count` sebelum dikembalikan:
+- Bubble: jumlah langkah **pasti**, `n*(n-1)/2 + 2`.
+- Selection dan Insertion: jumlah penukaran/geseran bergantung data, jadi alokasi **maksimum** `n*(n-1)/2 + (n-1) + 2`, lalu **dipotong** ke `count`:
 
 ```java
-Step[] steps = new Step[n * (n - 1) / 2 + (n - 1) + 2]; // ukuran maksimum
-...
 Step[] result = new Step[count];
-System.arraycopy(steps, 0, result, 0, count); // potong ke jumlah langkah sebenarnya
+System.arraycopy(steps, 0, result, 0, count);
 return result;
 ```
 
-Hasilnya: panjang array `Step[]` yang dikembalikan = `count`, bukan rumus mentah.
+Kalau rumus meleset (terlalu kecil), muncul `ArrayIndexOutOfBoundsException`. Algoritma baru harus **menghitung ulang** rumusnya.
 
-### Selection Sort
-- Untuk tiap posisi `i`, cari nilai terkecil di sisa data (`min`), lalu tukar dengan `data[i]`.
-- Loop dalam hanya **membandingkan** (`Helper.bandingkan`), belum menukar; penukaran dilakukan sekali setelah minimum ditemukan.
-- Area terurut ada **di kiri**, ditandai `sortedTo = i - 1`.
+### `SelectionSort.java`
 
-### Insertion Sort
-- Untuk tiap `i` (mulai dari 1), ambil `key = data[i]`.
-- Geser elemen-elemen kiri yang lebih besar dari `key` ke kanan (`while` + `data[j+1] = data[j]`), lalu sisipkan `key` di posisi yang benar.
-- Tiap pergeseran dicatat sebagai satu langkah (geser), lalu penempatan `key` dicatat satu langkah lagi.
-- Area terurut ada **di kiri**, ditandai `sortedTo = i - 1` (membesar seiring `i`).
+Untuk tiap posisi `i`, cari nilai terkecil di sisa data (`min`) lewat perbandingan, lalu tukar sekali dengan `data[i]` jika perlu. Area terurut di kiri: `sortedTo = i - 1`.
+
+### `InsertionSort.java`
+
+Untuk tiap `i` mulai 1, ambil `key = data[i]`, geser elemen kiri yang lebih besar dari `key` ke kanan (`while`), lalu sisipkan `key`. Tiap geseran dan tiap penyisipan dicatat sebagai satu langkah. Area terurut di kiri membesar seiring `i`.
 
 ---
 
-## 7. `SortingPanel.java` - Tampilan (GUI)
+## 7. Algoritma Searching
 
-File ini paling panjang: komponen GUI, event handling, gambar manual di canvas, dan panel teori.
+Keduanya mengembalikan `SearchStep[]` dengan pola yang sama seperti Selection/Insertion: alokasi `n + 2` (maksimum), isi dengan `count++`, potong dengan `System.arraycopy`.
 
-### Komponen GUI
+### `LinearSearch.java`
 
-```java
-private JComboBox<String> algoBox = new JComboBox<>(new String[]{"Bubble Sort", "Selection Sort", "Insertion Sort"});
-private JComboBox<String> speedBox = new JComboBox<>(new String[]{"Cepat", "Normal", "Lambat"});
-private JTextField inputField = new JTextField("5,3,8,1,9,2", 20);
-private JLabel infoLabel = ...;
-private JLabel counterLabel = new JLabel("Langkah: 0");
-private JButton startBtn = new JButton("Mulai");
-private JButton nextBtn = new JButton("Next Step");
-private JButton autoBtn = new JButton("Auto Play");
-private JTextArea teoriArea = new JTextArea(Helper.penjelasanAlgoritma(0));
-private Canvas canvas = new Canvas();
-```
+Cek posisi 0, 1, 2, ... satu per satu dengan `bandingkan(data[i], target) == 0`. Berhenti begitu ketemu (`found = true`). Jika sampai akhir tidak ketemu, catat langkah "tidak ditemukan".
 
-- `JComboBox` = dropdown (pilih algoritma, pilih kecepatan).
-- `JTextField` = kotak input teks.
-- `JLabel` = teks statis (pesan & penjelasan langkah).
-- `JButton` = tombol.
-- `JTextArea` = area teks, dipakai untuk **panel teori**.
-- `Canvas` = inner class custom untuk menggambar bar.
+### `BinarySearch.java`
 
-### Layout
+**Data wajib sudah terurut.** Setiap langkah membuang setengah data:
 
 ```java
-setLayout(new BorderLayout(5, 5));
-// NORTH: algoBox, inputField, tombol, speedBox
-// CENTER: canvas (bar)
-// SOUTH: label langkah + JScrollPane(teoriArea)
+int mid = (low + high) / 2;
+int hasil = Helper.bandingkan(data[mid], target);
+if (hasil == 0)      -> ditemukan
+else if (hasil < 0)  -> low = mid + 1   // target lebih besar, cari di kanan
+else                 -> high = mid - 1  // target lebih kecil, cari di kiri
 ```
 
-- `NORTH` (atas): dropdown algoritma, input, tombol Mulai/Next/Auto, dropdown kecepatan.
-- `CENTER`: `canvas`, tempat bar digambar (mengambil ruang terbesar).
-- `SOUTH`: label penjelasan langkah + **panel teori** (`teoriArea` di dalam `JScrollPane` agar bisa digulir). Tingginya dibatasi (`setPreferredSize`) supaya bar tetap lega.
-
-### Kecepatan
-
-```java
-private static final int JEDA_CEPAT = 400;
-private static final int JEDA_NORMAL = 800;
-private static final int JEDA_LAMBAT = 1500;
-
-private int jedaTerpilih() {
-    String pilihan = (String) speedBox.getSelectedItem();
-    if ("Cepat".equals(pilihan)) return JEDA_CEPAT;
-    if ("Lambat".equals(pilihan)) return JEDA_LAMBAT;
-    return JEDA_NORMAL;
-}
-```
-
-`jedaTerpilih()` mengubah pilihan dropdown (teks) menjadi jeda dalam milidetik. Dipakai saat membuat timer dan saat tombol Mulai/Auto diklik.
-
-### Event Listener
-
-```java
-startBtn.addActionListener(e -> start());
-nextBtn.addActionListener(e -> next());
-autoBtn.addActionListener(e -> toggleAuto());
-
-algoBox.addActionListener(e -> {
-    resetVisualisasi();
-    teoriArea.setText(Helper.penjelasanAlgoritma(algoBox.getSelectedIndex()));
-    infoLabel.setText("Algoritma dipilih. Klik Mulai untuk menjalankan.");
-});
-speedBox.addActionListener(e -> timer.setDelay(jedaTerpilih()));
-
-timer = new Timer(jedaTerpilih(), e -> next());
-```
-
-- `e -> start()` = **lambda**, fungsi kecil yang dijalankan saat tombol diklik.
-- Ganti algoritma → visualisasi di-reset + panel teori diganti sesuai algoritma.
-- Ganti kecepatan → `timer.setDelay(...)` langsung diterapkan.
-- `Timer` = jam internal Swing yang memanggil `next()` tiap jeda → membuat animasi berjalan otomatis. **Catatan urutan:** `timer` dibuat **sebelum** `speedBox.setSelectedItem("Normal")`, karena memilih item memicu listener yang memakai `timer` (kalau timer belum ada → `NullPointerException`).
-
-### Method utama
-
-**`start()`** — saat tombol Mulai diklik:
-```java
-String error = Helper.cekInput(inputField.getText());
-if (error != null) { resetVisualisasi(); infoLabel.setText(error); return; }
-String[] data = Helper.parseInput(inputField.getText());
-timer.stop();
-int pilihan = algoBox.getSelectedIndex();
-if (pilihan == 1) steps = SelectionSort.generate(data);
-else if (pilihan == 2) steps = InsertionSort.generate(data);
-else steps = BubbleSort.generate(data);
-current = 0;
-nextBtn.setEnabled(true);
-autoBtn.setEnabled(true);
-tampilkanLangkah();
-timer.setDelay(jedaTerpilih());
-timer.start();
-autoBtn.setText("Pause");
-```
-Validasi input, hasilkan semua langkah sesuai algoritma terpilih, lalu **langsung memutar animasi otomatis** dari langkah 0 memakai kecepatan terpilih.
-
-**`resetVisualisasi()`** — mengosongkan tampilan (dipakai saat input tidak valid / ganti algoritma). Menghentikan timer, mengosongkan `steps`, reset `current`, menonaktifkan Next, tetapi Auto tetap aktif.
-
-**`next()`** — maju satu langkah; kalau sudah di langkah terakhir, hentikan timer, ubah tombol Auto jadi "Auto Play", nonaktifkan Next. **Auto tetap aktif** supaya bisa diputar ulang.
-
-**`toggleAuto()`** — Play/Pause:
-```java
-if (steps.length == 0) { start(); if (steps.length == 0) return; } // belum ada data -> mulai dulu
-if (timer.isRunning()) { timer.stop(); autoBtn.setText("Auto Play"); }
-else {
-    if (current >= steps.length - 1) { current = 0; tampilkanLangkah(); } // replay dari awal
-    timer.setDelay(jedaTerpilih());
-    timer.start();
-    autoBtn.setText("Pause");
-}
-```
-Kalau timer jalan → berhenti. Kalau tidak → jalankan (atau putar ulang dari awal kalau sudah di akhir). Kalau data belum diproses, panggil `start()` dulu.
-
-**`tampilkanLangkah()`** — update tampilan sesuai `current`:
-```java
-infoLabel.setText(steps[current].text);
-counterLabel.setText("Langkah: " + current + " / " + (steps.length - 1));
-canvas.repaint();
-```
-`canvas.repaint()` memicu `paintComponent` untuk menggambar ulang bar.
-
-### `Canvas` - Inner Class untuk Menggambar
-
-```java
-private class Canvas extends JPanel {
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        if (steps.length == 0) return;
-        Step s = steps[current];
-        int n = s.data.length;
-        int w = getWidth() / n;
-        for (int i = 0; i < n; i++) {
-            // tinggi bar = urutan nilai (1 = terkecil) -> angka & huruf sama-sama bisa digambar
-            int urutan = 1;
-            for (int k = 0; k < n; k++) {
-                if (Helper.bandingkan(s.data[k], s.data[i]) < 0) urutan++;
-            }
-            int h = urutan * (getHeight() - 40) / n;
-            if (i >= s.sortedFrom || i <= s.sortedTo) g.setColor(new Color(120, 200, 120)); // terurut
-            else if (i == s.a || i == s.b) g.setColor(s.swapped ? new Color(230, 90, 90) : new Color(240, 200, 60));
-            else g.setColor(new Color(100, 150, 220));
-            g.fillRect(i * w + 4, getHeight() - h - 20, w - 8, h);
-            g.setColor(Color.BLACK);
-            g.drawString(s.data[i], i * w + w / 2 - 5, getHeight() - 5);
-        }
-    }
-}
-```
-
-`Canvas` adalah **inner class** (class di dalam class) yang meng-extend `JPanel` dan meng-override `paintComponent` — cara standar menggambar custom di Swing.
-
-Untuk setiap elemen `i`:
-1. **Tinggi bar** dihitung dari **urutan nilai** (1 = terkecil), bukan dari nilai mentah. Caranya: hitung berapa elemen lain yang lebih kecil dari `data[i]` (pakai `Helper.bandingkan`). Dengan urutan, angka **dan teks** sama-sama bisa digambar dengan tinggi berbeda.
-2. **Warna bar**:
-   - Hijau (`120, 200, 120`) jika sudah terurut (`i >= s.sortedFrom` untuk Bubble, atau `i <= s.sortedTo` untuk Selection/Insertion).
-   - Merah (`230, 90, 90`) jika sedang dibandingkan **dan** ditukar.
-   - Kuning (`240, 200, 60`) jika sedang dibandingkan tapi tidak ditukar.
-   - Biru (`100, 150, 220`) untuk kondisi normal lainnya.
-3. `g.fillRect(...)` menggambar bar; `g.drawString(...)` menulis nilainya di bawah bar.
+Perulangan `while (low <= high)` berhenti jika ditemukan atau rentang habis. Jumlah pengecekannya sekitar log2(n), jadi jauh lebih sedikit daripada Linear Search.
 
 ---
 
-## Ringkasan Alur Program Secara Utuh
+## 8. Panel GUI
 
-1. `Main.main()` membuka jendela dengan `CardLayout`, menampilkan **menu** dulu.
-2. Klik **Mulai** di menu → pindah ke layar aplikasi (tab Sorting).
-3. Pilih algoritma (panel teori ikut berganti), isi data, pilih kecepatan, klik **Mulai**.
-4. `SortingPanel.start()` memvalidasi input (`Helper.cekInput`), memanggil `generate()` algoritma terpilih, lalu memutar animasi otomatis.
-5. `generate()` menjalankan algoritma penuh dan membungkus tiap langkah jadi `Step` dalam array `Step[]` (ukuran dihitung manual, tanpa `ArrayList`).
-6. Tiap tick `Timer` (atau klik **Next Step**), `current` bertambah, `tampilkanLangkah()` update teks + `Canvas` menggambar ulang bar.
-7. Warna bar (hijau/merah/kuning/biru) menunjukkan area terurut, mana yang dibandingkan, dan apakah ditukar/digeser.
+### `SortingPanel.java`
+
+- Komponen: dropdown algoritma, dropdown kecepatan, kolom data, tombol Mulai/Next Step/Auto Play, label penjelasan, label langkah, `JTextArea` teori di dalam `JScrollPane`, dan `Canvas` untuk menggambar.
+- Layout `BorderLayout`: atas = kontrol, tengah = `Canvas`, bawah = label dan teori.
+- **Kecepatan**: `JEDA_CEPAT = 400`, `JEDA_NORMAL = 800`, `JEDA_LAMBAT = 1500` ms. `jedaTerpilih()` mengubah pilihan dropdown menjadi jeda; mengganti pilihan langsung memanggil `timer.setDelay(...)`.
+- **`Timer`** = jam internal Swing yang memanggil `next()` tiap jeda, sehingga animasi berjalan otomatis. `timer` dibuat **sebelum** `speedBox.setSelectedItem("Normal")`, karena memilih item memicu listener yang memakai `timer` (kalau belum ada: `NullPointerException`).
+- **Event listener** memakai lambda: `startBtn.addActionListener(e -> start());`.
+
+Method utama:
+- `start()`: validasi (`Helper.cekInput`), pilih `generate()` sesuai dropdown, set `current = 0`, tampilkan langkah 0, jalankan timer.
+- `resetVisualisasi()`: hentikan timer, kosongkan `steps`, nonaktifkan Next (dipakai saat input tidak valid atau ganti algoritma).
+- `next()`: maju satu langkah; di langkah terakhir timer berhenti dan Next dinonaktifkan.
+- `toggleAuto()`: Play/Pause; jika data belum diproses panggil `start()` dulu; jika sudah di akhir, putar ulang dari awal.
+- `tampilkanLangkah()`: isi label penjelasan dan penghitung, lalu `canvas.repaint()`.
+
+**`Canvas`** (inner class, extends `JPanel`) meng-override `paintComponent`. Tinggi bar dihitung dari **urutan nilai** (1 = terkecil), yaitu berapa elemen lain yang lebih kecil, bukan dari nilai mentah, sehingga angka dan teks sama-sama bisa digambar. Warna: hijau = terurut, merah = dibandingkan dan ditukar, kuning = dibandingkan saja, biru = normal.
+
+### `SearchingPanel.java`
+
+Strukturnya mirip `SortingPanel` (dropdown Linear/Binary, kolom Data, kolom Cari, Mulai/Next/Auto, jeda tetap 1000 ms).
+
+- `start()` memeriksa data (`cekInput`) dan target (satu nilai, tanpa koma atau spasi). Untuk Binary Search, data **diurutkan dulu** dengan `Helper.urutkan()` dan pengguna diberi tahu di teks info.
+- `Canvas` menggambar kotak-kotak data dengan nomor indeks di atas dan penanda **L** (low), **M** (mid), **H** (high) di bawah. Kotak di luar rentang pencarian menjadi abu-abu, kotak `mid` kuning, dan hijau jika ditemukan.
+
+### `StackQueuePanel.java`
+
+Berbeda dari modul lain: tidak ada `generate()`. Pengguna menekan tombol dan struktur langsung berubah, jadi logikanya ada di panel. Kapasitas tetap `KAPASITAS = 8`.
+
+- **Stack**: `isi[]` dan `top` (jumlah elemen). **Push**: `isi[top] = nilai; top++`. **Pop**: `top--` lalu ambil `isi[top]`. Yang terakhir masuk keluar duluan (**LIFO**).
+- **Queue melingkar**: `isi[]`, `depan` (indeks elemen terdepan), dan `jumlah`. **Enqueue**: simpan di `isi[(depan + jumlah) % KAPASITAS]`, `jumlah++`. **Dequeue**: ambil `isi[depan]`, `depan = (depan + 1) % KAPASITAS`, `jumlah--`. Yang pertama masuk keluar duluan (**FIFO**). Operator `%` membuat indeks "berputar" ke 0 setelah mencapai ujung array, sehingga ruang yang sudah kosong dipakai lagi.
+- Penuh dan kosong ditangani dengan pesan **overflow** (`top == KAPASITAS` atau `jumlah == KAPASITAS`) dan **underflow** (`top == 0` atau `jumlah == 0`).
+- Dropdown mengganti nama tombol (Push/Pop atau Enqueue/Dequeue) dan mengosongkan data.
+
+### `BarPanel.java` dan `BandingkanPanel.java`
+
+- `BarPanel` menggambar bar dari **satu** `Step` (`setStep(s)`, `null` untuk mengosongkan). Isinya sama dengan `Canvas` di `SortingPanel`, tetapi dibuat class sendiri agar bisa dipakai dua kali berdampingan.
+- `BandingkanPanel` punya dua dropdown (kiri dan kanan), satu kolom data, dan dua `BarPanel` dalam `GridLayout(1, 2)`.
+- `start()` memanggil `generate()` dua kali pada **data yang sama** (lewat method `jalankan(pilihan, data)`).
+- `next()` memajukan kedua sisi **serentak**; sisi yang lebih singkat berhenti di langkah akhirnya dan menunggu yang lain.
+- Di bawah tiap sisi tampil statistik: langkah berjalan dari total, jumlah perbandingan, dan jumlah tukar/geser (dari `Helper`). Di akhir muncul kesimpulan algoritma mana yang lebih sedikit langkahnya.
+
+---
+
+## 9. Mode Kuis
+
+Aturan: 5 soal per sesi, +10 poin per jawaban benar, skor di akhir, dan setiap jawaban (benar atau salah) menampilkan **penjelasan alasannya**.
+
+### `Soal.java`
+Menyimpan `pertanyaan`, `pilihan` (`String[]`), `jawaban` (salah satu isi `pilihan`), dan `penjelasan`.
+
+### `Kuis.java`
+Prinsip utamanya: **jawaban benar diambil dari hasil algoritma itu sendiri**, bukan ditulis manual, sehingga selalu cocok dengan animasi.
+
+- `buatSoal(nomor)`: memilih modul lewat `nomor % 3` (0 = Sorting, 1 = Searching, 2 = Stack/Queue), sehingga 5 soal berurutan: Sorting, Searching, Stack/Queue, Sorting, Searching.
+- `soalSorting()`: membuat 5 angka acak, menjalankan `BubbleSort.generate()`, memilih satu langkah acak, lalu bertanya "ditukar atau tidak?". Jawabannya dari `Step.swapped`, penjelasannya dari `Step.text`.
+- `soalSearching()`: membuat 7 angka unik, mengurutkannya (`Helper.urutkan`), menjalankan `BinarySearch.generate()`, memilih satu pengecekan acak, lalu bertanya "ditemukan, cari di kiri, atau cari di kanan?". Jawaban "Ditemukan" dari `found`; kiri atau kanan ditentukan dari apakah `low` naik di langkah berikutnya (naik = buang bagian kiri = cari di kanan).
+- `soalStackQueue()`: memasukkan 3 nilai ke array lalu mengeluarkan satu. Stack mengambil elemen terakhir (LIFO), Queue mengambil elemen pertama (FIFO). Bertanya "nilai mana yang keluar?".
+- `acak(n)` menghasilkan bilangan acak `0..n-1`, dan `gabung(data)` menyatukan array menjadi teks dipisah koma (memakai penggabungan string dalam loop).
+
+### `KuisPanel.java`
+- Satu tombol bawah dipakai untuk beberapa fungsi: Mulai Kuis, Soal Berikutnya, Lihat Skor, dan Main Lagi (lewat method `lanjut()`).
+- `tampilSoal()` membuat soal baru dan menampilkan pilihan sebagai tombol.
+- `jawab(pilihan)` membandingkan dengan `pilihan.equals(soal.jawaban)`; jika benar, `skor += Kuis.POIN`. Lalu menampilkan "BENAR!" atau "SALAH. Jawaban yang benar: ..." beserta `soal.penjelasan`. Tombol pilihan dinonaktifkan agar tidak bisa dijawab dua kali.
+- `tampilSkorAkhir()` menampilkan skor dari total 50 dan pesan sesuai skor.
+
+---
+
+## Ringkasan Alur Program
+
+1. `Main.main()` membuka jendela dan menampilkan **menu**.
+2. Klik **Mulai** → layar aplikasi dengan lima tab.
+3. Di tab algoritma, `start()` memvalidasi input, memanggil `generate()`, lalu memutar animasi dengan `Timer`.
+4. Tiap tick (atau klik **Next Step**) `current` bertambah, teks diperbarui, dan gambar digambar ulang.
+5. Tab **Kuis** memanfaatkan `generate()` yang sama untuk membuat soal dan kunci jawabannya.
+
+## Pemenuhan Konsep Kuliah
+
+- **Variable, conditional, looping, method**: dipakai di seluruh file.
+- **Array**: `String[]`, `Step[]`, `SearchStep[]`, serta Stack/Queue manual.
+- **String function**: `split`, `trim`, `equals`, `indexOf`, `charAt`, `compareToIgnoreCase`, `Integer.parseInt`, dan penggabungan string untuk teks penjelasan.
+- **Di luar materi kelas**: GUI Swing, animasi `Timer`, dan Mode Kuis.
 
 ## Istilah yang Mungkin Baru
 
-- **Class**: cetakan untuk membuat objek. Contoh: `Step` adalah class; `new Step(...)` membuat satu objeknya.
+- **Class**: cetakan objek. `Step` adalah class; `new Step(...)` membuat satu objeknya.
 - **Method**: fungsi milik class, misal `generate()`, `start()`.
-- **Constructor**: method khusus saat `new` sebuah objek, untuk mengisi nilai awal.
-- **Array (`String[]`, `Step[]`)**: kumpulan data ukuran tetap, diakses lewat indeks mulai 0.
+- **Constructor**: method khusus saat `new`, untuk mengisi nilai awal.
+- **Array**: kumpulan data berukuran tetap, diakses lewat indeks mulai 0.
 - **Lambda (`e -> start()`)**: cara singkat menulis fungsi kecil tanpa class terpisah.
-- **Callback (`Runnable`)**: fungsi yang "dititipkan" ke komponen untuk dipanggil belakangan (mis. tombol Mulai di menu memanggil kode milik `Main`).
+- **Callback (`Runnable`)**: fungsi yang dititipkan ke komponen untuk dipanggil belakangan.
+- **Inner class (`Canvas`)**: class di dalam class lain karena hanya dipakai di situ.
 - **`Timer`**: jam internal Swing yang memanggil method secara berkala.
-- **Inner class (`Canvas`)**: class di dalam class lain, karena hanya dipakai di situ.
-- **`System.arraycopy`**: menyalin sebagian/seluruh isi array ke array lain dengan cepat.
-- **`compareToIgnoreCase`**: membandingkan dua teks berdasarkan abjad tanpa membedakan huruf besar/kecil.
+- **`System.arraycopy`**: menyalin isi array ke array lain dengan cepat.
+- **`clone()`**: membuat salinan array.
+- **Overflow / Underflow**: mencoba menambah ke struktur yang penuh / mengambil dari struktur yang kosong.
+- **LIFO / FIFO**: yang terakhir masuk keluar duluan (Stack) / yang pertama masuk keluar duluan (Queue).
+
+> Catatan: lambda dan inner class dipakai di semua panel GUI. Aturan dosen soal itu belum dikonfirmasi.

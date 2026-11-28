@@ -17,7 +17,7 @@ No build tool, tests, or linter, and none may be added (no Maven/Gradle/JUnit). 
 - Beginner-level Java only: no streams, generics, records, `var`, or extra libraries (JDK Swing/AWT only).
 - Comments in Indonesian, short, explaining *why*.
 - Do one module per request; ask before changing `Step` or the `generate()` pattern; briefly explain new code per method in Indonesian.
-- `PENJELASAN.md` and `README.txt` are outdated; the code in `src/` is the source of truth.
+- `PENJELASAN.md` (full Indonesian walkthrough of all modules) and `README.txt` were rewritten for weeks 1-4; keep them in sync when code changes, and treat the code in `src/` as the source of truth.
 
 ## Architecture
 Algorithms are separated from the UI like recording and replaying a video:

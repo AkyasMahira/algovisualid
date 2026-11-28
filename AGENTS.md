@@ -25,12 +25,12 @@ java Main
 - Aplikasi butuh layar (Swing). "Test" di headless/CI tidak jalan; uji dengan membuka jendela.
 - Target JDK 21 (teruji `javac 21`). Hanya butuh JDK, tanpa dependency.
 - File `.class` diabaikan lewat `.gitignore` (jangan commit hasil kompilasi).
-- `PENJELASAN.md` **usang** (masih menjelaskan versi `int[]` + jeda 600 ms). Sumber kebenaran adalah kode di `src/`, bukan dokumen itu.
+- `PENJELASAN.md` sudah ditulis ulang (Minggu 1-4). Kalau kode berubah, perbarui juga dokumen itu; jika berbeda, sumber kebenaran tetap kode di `src/`.
 
 ## Arsitektur (pola yang HARUS diikuti)
 Prinsip: **algoritma dipisah dari tampilan, seperti merekam lalu memutar ulang video.**
 - `Step.java`: data satu langkah (`String[] data`, agar bisa angka maupun teks, indeks yang disorot `a`/`b`, `swapped`, `sortedFrom` untuk area terurut **kanan** (Bubble), `sortedTo` untuk area terurut **kiri** (Selection/Insertion), `text` penjelasan).
-- `BubbleSort.java`: contoh pola. `static Step[] generate(String[] input)` menjalankan algoritma sekali, mencatat tiap langkah ke array `Step[]` berukuran tetap yang **dialokasikan sekali** dengan rumus `n*(n-1)/2 + 2` (awal + perbandingan + selesai), lalu diisi via `count++`. Algoritma baru punya jumlah langkah berbeda, jadi **hitung ulang rumusnya** — kalau meleset, `ArrayIndexOutOfBoundsException`. (Pola lama memakai `push` + doubling; lihat `PENJELASAN.md`, tapi ingat dokumen itu usang.)
+- `BubbleSort.java`: contoh pola. `static Step[] generate(String[] input)` menjalankan algoritma sekali, mencatat tiap langkah ke array `Step[]` berukuran tetap yang **dialokasikan sekali** dengan rumus `n*(n-1)/2 + 2` (awal + perbandingan + selesai), lalu diisi via `count++`. Algoritma baru punya jumlah langkah berbeda, jadi **hitung ulang rumusnya** — kalau meleset, `ArrayIndexOutOfBoundsException`.
 - `SelectionSort.java` / `InsertionSort.java`: pola sama, tetapi jumlah penukaran/geseran bergantung data. Keduanya mengalokasikan ukuran **maksimum** `n*(n-1)/2 + (n-1) + 2`, mengisi via `count++`, lalu **memotong** ke `count` dengan `System.arraycopy` sebelum dikembalikan. Jadi di sini panjang array = `count`, bukan rumus mentah.
 - `Helper.java`: `cekInput` (mengembalikan pesan error atau `null`; pemisah wajib koma, 2-15 data, maksimal 8 karakter per data), `parseInput` (`split`, `trim`), `bandingkan` (angka sebagai angka, angka sebelum teks, teks berdasarkan abjad tanpa peduli huruf besar/kecil), dan penyusun teks penjelasan.
 - `SortingPanel.java`: GUI (input, tombol Mulai/Next Step/Auto Play, bar, label penjelasan) yang hanya **memutar ulang** `Step[]`.
