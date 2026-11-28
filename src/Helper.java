@@ -82,6 +82,27 @@ public class Helper {
         }
     }
 
+    // Jumlah perbandingan dari rekaman langkah. algo: 0=Bubble, 1=Selection, 2=Insertion.
+    // Insertion hanya mencatat perbandingan yang menyebabkan geseran, jadi dihitung dari geseran.
+    static int hitungPerbandingan(Step[] steps, int algo) {
+        int jumlah = 0;
+        for (int i = 0; i < steps.length; i++) {
+            if (algo == 0 && steps[i].a >= 0) jumlah++;
+            if (algo == 1 && steps[i].a >= 0 && !steps[i].swapped) jumlah++;
+            if (algo == 2 && steps[i].swapped) jumlah++;
+        }
+        return jumlah;
+    }
+
+    // Jumlah penukaran (Bubble/Selection) atau geseran (Insertion)
+    static int hitungPenukaran(Step[] steps) {
+        int jumlah = 0;
+        for (int i = 0; i < steps.length; i++) {
+            if (steps[i].swapped) jumlah++;
+        }
+        return jumlah;
+    }
+
     static String explainCompare(String x, String y) {
         if (bandingkan(x, y) > 0) {
             return "Bandingkan " + x + " dan " + y + ": " + x + " lebih besar, maka ditukar.";

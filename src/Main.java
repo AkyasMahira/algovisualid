@@ -30,7 +30,8 @@ public class Main {
             tabs.addTab("Sorting", new SortingPanel());
             tabs.addTab("Searching", new SearchingPanel());
             tabs.addTab("Stack/Queue", new StackQueuePanel());
-            // TODO: tab Kuis
+            tabs.addTab("Bandingkan", new BandingkanPanel());
+            tabs.addTab("Kuis", new KuisPanel());
             appPanel.add(tabs, BorderLayout.CENTER);
 
             // tombol kembali ke menu di atas aplikasi
